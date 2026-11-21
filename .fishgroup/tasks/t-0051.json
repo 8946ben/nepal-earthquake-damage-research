@@ -1,0 +1,12 @@
+{
+  "id": "t-0051",
+  "fishId": "fish-0003",
+  "round": 1,
+  "title": "第十轮：类3加权+结构交互",
+  "prompt": "# 第十轮（银梭）：类 3 代价敏感 + 结构交互特征\n\n## 背景（主控错误分析）\n当前融合 CV 0.75723，错误 24.3%，其中 **2↔3 占 73.2%**；类 3 召回 0.651、\n预测占比 28.2% < 真实 33.5%。类 1 加权已被证明无效，但**类 3 加权从未试过**，\n且类 3 占 33%，杠杆是类 1 的 3 倍多。\n\n## 本轮任务\n1. **类 3 样本加权**：在你最强的 `v3et_tegeo_ff75_82` 配置上，给类 3 样本权重 1.5 / 2.0 / 2.5，\n   5 折训练，记录类 3 召回与全量 micro-F1。\n2. **结构交互特征**（针对\"完全损毁\"）：\n   - 高度 × 层数、面积 × 层数、地基类型 × 层数、材料组合 × 面积档\n   - 结构质量有序分 × 房龄档\n   - 只加少量（10~20 列），避免又变成同分布聚合特征\n3. 与基线 `ff75_82`（0.75593）在同一折上对比；若单模提升 ≥0.0005，\n   再把新成员加入你的九模型池（固定等权）评估。\n4. 判定：只有全量 OOF 提升 ≥0.0005 才替换交付。\n\n## 需额外导出（供主控跨鱼融合）\n- 最优新成员的 `/workspace/p10_<tag>_oof.npy` 与 `p10_<tag>_test.npy`（260601×3 / 86868×3）\n- 以及你最终的 `oof_probs_final.npy` / `test_probs_final.npy`\n\n## 硬性约束\n1. 禁止后台执行；按折拆命令，单条 ≤10 分钟。\n2. 预算 3.5 小时；接近预算先导出概率。\n3. 起点保护：复制交付四件套到 `best/r10/`。\n4. 交付物：`submission.csv`、`oof_predictions.csv`、概率矩阵、`.fishgroup/metrics.json`、\n   `.fishgroup/summary.md`、`REPORT.md`。\n5. 验收：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`。\n6. 交付并验收后立即结束回合。\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 12600,
+  "planId": "",
+  "createdAt": "2026-11-21T04:19:24.307Z"
+}

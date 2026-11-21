@@ -1,0 +1,14 @@
+.fishgroup/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+node_modules/
+.venv/
+venv/
+secrets/
+*.key
+*.pem
+.env
+agent.env
+artifacts/*.npy

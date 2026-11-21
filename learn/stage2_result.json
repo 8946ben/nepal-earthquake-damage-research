@@ -1,0 +1,80 @@
+{
+  "variance": [
+    {
+      "variant": "\u666e\u901a\u6811 best",
+      "mean": 0.6781,
+      "std": 0.0024,
+      "min": 0.6748,
+      "max": 0.6821
+    },
+    {
+      "variant": "\u968f\u673a\u9608\u503c random",
+      "mean": 0.6636,
+      "std": 0.0042,
+      "min": 0.6575,
+      "max": 0.6715
+    }
+  ],
+  "curve": [
+    {
+      "model": "RandomForest",
+      "n_trees": 1,
+      "val_acc": 0.6774
+    },
+    {
+      "model": "RandomForest",
+      "n_trees": 5,
+      "val_acc": 0.7175
+    },
+    {
+      "model": "RandomForest",
+      "n_trees": 10,
+      "val_acc": 0.728
+    },
+    {
+      "model": "RandomForest",
+      "n_trees": 25,
+      "val_acc": 0.7343
+    },
+    {
+      "model": "RandomForest",
+      "n_trees": 50,
+      "val_acc": 0.7364
+    },
+    {
+      "model": "RandomForest",
+      "n_trees": 100,
+      "val_acc": 0.7392
+    },
+    {
+      "model": "ExtraTrees",
+      "n_trees": 1,
+      "val_acc": 0.6494
+    },
+    {
+      "model": "ExtraTrees",
+      "n_trees": 5,
+      "val_acc": 0.7005
+    },
+    {
+      "model": "ExtraTrees",
+      "n_trees": 10,
+      "val_acc": 0.7128
+    },
+    {
+      "model": "ExtraTrees",
+      "n_trees": 25,
+      "val_acc": 0.7154
+    },
+    {
+      "model": "ExtraTrees",
+      "n_trees": 50,
+      "val_acc": 0.7166
+    },
+    {
+      "model": "ExtraTrees",
+      "n_trees": 100,
+      "val_acc": 0.7176
+    }
+  ]
+}

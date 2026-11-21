@@ -1,0 +1,36 @@
+{
+  "taskId": "t-0039",
+  "fishId": "fish-0003",
+  "status": "success",
+  "summary": "# 第七轮总结（银梭 / fish-0003）\n\n## 一、本轮目标\n\n把青鳞「类 1 定向」思路平移到 v3 九模型池：类 1 样本权重、两阶段层级模型、\n嵌套 p1×k 校准；若无 ≥0.0002 的嵌套提升则保留 0.75669。起点四件套已先复制到 `best/`\n（`submission.csv` / `oof_predictions.csv` / `oof_probs_final.npy` / `test_probs_final.npy`）。\n\n新增脚本：`train7.py`（类权重 / 两阶段 / 层次目标编码，逐折写 `frags/`、`--combine` 合并）、\n`blend7.py`（候选池 + 严格嵌套 p1 校准评估）。\n\n## 二、做了什么与结果\n\n### 1) 类 1 样本权重（同一配置：v3+geo TE α=20，ET，ff=.75，seed 82）\n\n| 成员 | 逐折 F1 | CV | 与 base9 概率相关 |\n|---|---|---|---|\n| `r7cw15_82`（类 1 权重 1.5） | .75367/.75265/.75426/.75380/.74990 | **0.75286** | 0.9934 |\n| `r7cw20_82`（类 1 权重 2.0） | .75164/.74870/.75033/.75152/.74735 | **0.74991** | 0.9883 |\n\n- 加权后类 1 预测占比从 7.99% 升到 9.75%/10.94%，类 2 召回下降，单模掉 0.003–0.006。\n- 嵌套校准后并入 base9：base9+cw15 = 0.75672（−0.00003）、base9+cw20 = 0.75635（−0.00040）；\n  用 cw15/cw20 **替换** ff75 成员：0.75657 / 0.75634。全部为负。\n  结论：在本特征矩阵上，类 1 加权改变的是边界偏移而不是信息量，与 R6 的 `v5cw2` 结论一致。\n\n### 2) 两阶段层级模型（stage A: 1 vs {2,3}；stage B: {2,3} 条件分类）\n\n| 成员 | 逐折 F1 | CV | 相关 |\n|---|---|---|---|\n| `r7hier_82` | .75492/.75336/.75485/.75426/.75340 | **0.75416** | 0.9948 |\n\n- 单模仅比 ff75 低 0.0018；并入 base9 嵌套 0.75657（−0.00018），替换 ff75 后 0.75648。\n  增益来自另一种分解方式，但概率与 base9 相关 0.995，错误结构几乎相同，无净收益。\n\n### 3) 嵌套 p1×k 校准（严格：k 只用其余 4 折选）\n\n| 方案 | 嵌套 CV | Δ vs 0.75669 |\n|---|---|---|\n| 一维 p1 缩放（5 折都选 k=0.9） | **0.75675** | +0.00006 |\n| 二维 (k1,k3) | 0.75662 | −0.00007 |\n| 按 geo1 分区 k（31 组） | 0.75662 | −0.00007 |\n| 逐类 isotonic | 0.75650 | −0.00019 |\n| isotonic 后再 p1 缩放 | 0.75645 | −0.00024 |\n| 幂平均 p^2（非嵌套） | 0.75671 | +0.00002 |\n| 累积序数平均 | 0.75669 | 0（线性变换，argmax 不变） |\n\n最优仅为 +0.00006，**远低于 0.0002 门槛**，不替换交付。\n\n### 4) 配置小网格（同 seed 82，均弱于基线 0.75593）\n\n| tag | 变化 | CV |\n|---|---|---|\n| `r7a8_82` | TE α=8 | 0.75500 |\n| `r7a40_82` | TE α=40 | 0.75490 |\n| `r7ff55_82` | feature_fraction=0.55 | 0.75503 |\n| `r7hte10_82` | geo2→geo3 两级层次收缩 TE（a3=10,a2=50） | 仅 fold0：0.75519（基线 fold0 0.75584），放弃 |\n\n## 三、一个重要的负面发现（防止误判）\n\n尝试「同 geo3 内 k 近邻（按面积/高度/层数/房龄）的 OOF 预测平滑」时，用 λ=0.3、k=3\n得到 OOF **0.76167**（+0.005），且 5 折一致、嵌套选参也选 λ=0.3。做对照后判定为**泄漏伪增益**：\n\n- 邻居的 OOF 预测来自在其训练折上训练的模型，而该训练折包含被评估行所在折 → 邻居预测\n  间接见过被评估行的标签；\n- 把平滑源换成**邻居真实标签**（只取其他折的邻居，完全诚实）：λ=0.1,k=8 时 0.75601\n  （低于基线），λ≥0.2 迅速掉到 0.755 以下。\n- 因此真实信号不存在，**未采用**，也不建议主控在其他鱼之间使用基于 OOF 预测的空间平滑。\n\n## 四、其他尝试\n\n- sklearn `ExtraTreesClassifier`（真不同族：bagged 随机树），fold0 0.75142，单折训练 160s；\n  比 R6 的弱成员更弱且更慢，未补折、未入池。\n- 空间邻居真实标签特征作为训练特征：对照显示按距离取近邻标签会引入噪声，\n  geo3 目标编码已覆盖该信息，不再展开。\n\n## 五、判定与交付\n\n- 单模型、融合、校准三条线的嵌套提升全部 < 0.0002（最好 +0.00006），\n  **保留 base9 等权（CV 0.75669）**，交付产物未变：\n  `submission.csv`、`oof_predictions.csv`、`oof_probs_final.npy`、`test_probs_final.npy`。\n- 验收：`FG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75669, \"label_dist_gap\": 0.0685}}`\n- 本轮新增概率矩阵保留为跨鱼多样性候选（相关 0.988–0.995）：\n  `oof_probs_r7cw15_82.npy`、`oof_probs_r7cw20_82.npy`、`oof_probs_r7hier_82.npy` 及对应 test。\n\n## 六、下一步建议\n\n1. 单鱼内 v3 特征 + LightGBM 已到信息上限：任何「同分布」变体（权重、损失、分箱、\n   特征比例、校准）的增益都在 ±0.0001 内波动。继续单鱼调参收益极低。\n2. 真正的增益更可能来自**跨鱼异框架融合**（CatBoost/XGBoost 成员）；本环境不可用。\n3. 若继续做特征，只应考虑**外生数据**（真实经纬度/地形/建筑普查），而非再聚合现有列。\n4. 任何基于 OOF 预测的邻域/平滑类后处理都必须做「真实标签对照」，否则会被伪增益误导。",
+  "metrics": {
+    "cv_f1": 0.75669,
+    "prev_best": 0.75531,
+    "round": 7,
+    "label_dist_gap": 0.0685
+  },
+  "git": {
+    "branch": "master",
+    "commit": "4818ef2",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75669,
+      "label_dist_gap": 0.0685
+    },
+    "notes": "OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685",
+    "at": "2026-11-20T07:14:51.278Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-20T06:14:55.032Z",
+  "finishedAt": "2026-11-20T07:14:54.382Z",
+  "logFile": "/control/fish/fish-0003/logs/t-0039.log",
+  "logTail": "[fishgroup] start t-0039 · 第七轮：类 1 移植 + 自选方向 · agent=qodercli model=DeepSeek-Flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":3590575,\"duration_api_ms\":397510,\"is_error\":false,\"num_turns\":48,\"result\":\"本轮完成并已验收。\\n\\n## 结果\\n\\n**交付保持不变：base9 九模型等权，CV 0.75669**（验收 `passed: true`，label_dist_gap 0.0685）。本轮所有方向嵌套提升均 < 0.0002 门槛，最好仅 +0.00006。\\n\\n| 方向 | 结果 |\\n|---|---|\\n| 类 1 权重 1.5 / 2.0（同 ff75_82 配置） | 单模 0.75286 / 0.74991；并入 base9 嵌套 0.75672 / 0.75635，替换成员 0.75657 / 0.75634，均为负 |\\n| 两阶段层级（1 vs {2,3}；{2,3} 条件分类） | 单模 0.75416，corr 0.9948；并入 0.75657，替换 0.75648 |\\n| 严格嵌套 p1×k 校准 | 5 折一致选 k=0.9 → 0.75675（+0.00006）；二维/k3、geo1 分区、isotonic 均更差 |\\n| 配置网格（TE α=8/40、ff=0.55、层次 TE） | 0.75500 / 0.75490 / 0.75503 / fold0 0.75519，全部低于基线 0.75593 |\\n| sklearn ExtraTrees（异族） | fold0 0.75142，160s/折，未入池 |\\n\\n**关键负面发现**：同 geo3 内 3 近邻 OOF 预测平滑显示 +0.005（0.76167），但用邻居**真实标签**对照仅 0.75601 —— 该增益来自邻居 OOF 预测的训练折包含被评估行，属泄漏伪增益，已弃用并在报告中标明。\\n\\n产物：`submission.csv`、`oof_predictions.csv`、`oof_probs_final.npy`、`test_probs_final.npy`（均未变，起点已备份 `best/`）；新增 `train7.py`、`blend7.py`、6 组 `r7*` 概率矩阵；`.fishgroup/metrics.json`、`.fishgroup/summary.md`、`REPORT.md` 第 13 节已更新。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":7.013721335199999,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"6e360281-02bd-428d-b8d3-0116d788b01f\",\"context_usage_ratio\":0.651135},\"modelUsage\":{\"dfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":7.013721335199999}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"d46e12ff-00e9-4201-8231-1d28a31f0224\",\"session_id\":\"ed6fb115-c2be-40aa-9029-2cca76ccf5d8\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75669, \"label_dist_gap\": 0.0685}, \"notes\": \"OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75669,\"label_dist_gap\":0.0685}\n"
+}

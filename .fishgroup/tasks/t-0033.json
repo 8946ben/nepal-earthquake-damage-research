@@ -1,0 +1,12 @@
+{
+  "id": "t-0033",
+  "fishId": "fish-0004",
+  "round": 1,
+  "title": "第五轮：CatBoost + XGB 多 seed",
+  "prompt": "# 第五轮（墨尾）：CatBoost（v3 特征）+ XGB depth9 多 seed\n\n## 先读\n`/workspace/PROGRESS.md`、`/workspace/REPORT.md`、`.fishgroup/metrics.json`、`best/`、\n`artifacts/`（v3 成员与 blend4 报告）、`train3.py`。\n\n## 本轮方向（按此执行）\n你当前最强单模是 XGBoost depth9（0.75429），本轮在 v3 特征上补两个方向：\n\n1. **CatBoost**：原生类别特征 + 折内 OOF 目标编码，depth 8、lr 0.06、1500 轮、early stop 80。\n   赤鳍在 80 线程下每折约 1~2 分钟，可按折拆命令前台跑。\n2. **XGB depth9 多 seed**：在原配置上再做 seed 7 / seed 2024 两个，三 seed 概率等权平均。\n3. 把新成员并入现有池，用固定权重方案（等权或 `core_xgb3_r2x2` 同型）对比，\n   再用嵌套 CV 判断是否替换。\n\n## 硬性约束\n1. 禁止后台执行；按折拆命令，单条 ≤10 分钟。\n2. 整轮预算 2 小时 20 分；接近预算先收尾导出。\n3. 起点保护：动手前复制当前最佳到 `best/`。\n4. 交付物：\n   - `/workspace/submission.csv`、`/workspace/oof_predictions.csv`\n   - `/workspace/oof_probs_final.npy`、`/workspace/test_probs_final.npy`\n   - 可复现代码、`.fishgroup/metrics.json`、`.fishgroup/summary.md`、`REPORT.md`\n5. 验收：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`\n6. 交付并验收后立即结束回合。\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1，不要改折划分。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 8400,
+  "planId": "",
+  "createdAt": "2026-11-20T00:46:30.238Z"
+}

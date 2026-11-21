@@ -1,0 +1,12 @@
+{
+  "id": "t-0022",
+  "fishId": "fish-0001",
+  "round": 1,
+  "title": "第二轮续跑：GLM-5.3 补齐训练与交付",
+  "prompt": "# 续跑：完成第二轮剩余工作（GLM-5.3）\n\n上一轮你在 Fold 4 之后因 OpenCode Go 额度限制中断（错误信息：5 hour usage limit reached），本轮改用 GLM-5.3 继续，不要从头重来。\n\n## 先做的事\n1. 检查 `/workspace/artifacts/` 与 `train_r2_models.py` 的实际状态：哪些折已完成、哪些 npy 已落盘、日志在哪。\n2. 在 `/workspace/best/` 已备份第一轮最佳产物（cv_f1=0.75539），随时可回滚。\n\n## 目标\n补跑剩余折数，完成第二轮的模型训练与融合，产出完整交付。目标 cv_f1 > 0.75539。\n\n## 铁律\n1. **禁止后台执行**：不许 `&`、`nohup`、`setsid`、`disown`。单次前台命令控制在 10 分钟内，超长训练按折拆成多次前台执行。\n2. **不要重复已完成的工作**：若某折的模型/概率已存在且可信，直接复用；只补缺失部分。\n3. **不允许回退**：最终若新方案不如 0.75539，恢复 `best/` 产物，并在 summary 说明尝试与原因。\n4. 结束前必须 `python3 /seed/*/check_submission.py` 输出 `\"passed\": true`。\n5. 交付完成并验收通过后**立即结束回合**，不要再做额外分析。\n\n## 必须交付\n1. `/workspace/submission.csv`（86,868 行，building_id 顺序与 data/submission_format.csv 一致，整数 1/2/3）\n2. `/workspace/oof_predictions.csv`（260,601 行，真实 5 折 OOF）\n3. 可复现代码（一条命令可复跑）\n4. `/workspace/REPORT.md`、`/workspace/.fishgroup/summary.md`、`/workspace/.fishgroup/metrics.json`（含 cv_f1）\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1，不要改折划分。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 9000,
+  "planId": "",
+  "createdAt": "2026-11-19T08:51:09.080Z"
+}

@@ -1,0 +1,10 @@
+{
+  "scheme": "core6_seedbag_hill9fixed",
+  "seeds": [
+    "42",
+    "7",
+    "2024"
+  ],
+  "oof_cv_seed42": 0.7572342393160425,
+  "label_dist_gap": 0.0741
+}

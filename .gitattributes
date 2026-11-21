@@ -1,0 +1,7 @@
+# 统一换行，避免跨平台漂移
+* text=auto eol=lf
+
+# 提交用 CSV 与图片按二进制处理，保证与提交文件逐字节一致
+*.csv -text
+*.png binary
+*.png -text

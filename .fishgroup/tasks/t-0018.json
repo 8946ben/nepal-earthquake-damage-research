@@ -1,0 +1,12 @@
+{
+  "id": "t-0018",
+  "fishId": "fish-0001",
+  "round": 1,
+  "title": "第二轮：独立迭代冲击更高 CV F1",
+  "prompt": "# 第二轮任务：独立迭代，冲击更高 CV F1\n\n## 目标\n在你**自己的工作区** `/workspace` 上继续迭代，做出比第一轮更好的模型。当前四条的分数分别约为 0.751~0.755，你要在自己这条线上再往上冲。目标：稳定提升 `cv_f1`，且交付物保持完整可验收。\n\n## 铁律\n1. **禁止后台执行**：不许 `&`、`nohup`、`setsid`、`disown`、后台 subshell。所有训练必须前台阻塞跑完。长任务拆成多次前台执行（例如先 2 折验证流程，再跑全 5 折）。\n2. **先备份当前最佳**：动手前把现有 `submission.csv`、`oof_predictions.csv`、`.fishgroup/metrics.json` 复制到 `best/` 目录。\n3. **不允许分数回退**：迭代结束时要比较新旧 `cv_f1`。若新方案更差，恢复 `best/` 里的产物，并保留改进实验的代码与说明。\n4. 结束前必须自检 `python3 /seed/*/check_submission.py` 输出 `\"passed\": true`。\n5. **交付完成并验收通过后立即结束回合**，不要继续写额外分析或做无收益实验（上一轮就是因为跑完后仍在活动而被判超时）。\n\n## 建议改进方向（自行判断取舍，不要盲目全做）\n- 多模型 stacking（LightGBM + XGBoost + CatBoost 的 OOF 概率做元学习器），比简单 soft-voting 通常更强\n- 地理层级 `geo_level_1/2/3` 的目标编码/频次编码改进（务必折内拟合，防泄漏）\n- 特征交互与分箱：面积/楼层/房龄、材料组合、superstructure 与 foundation 组合\n- 超参搜索（小网格 + 早停），seed bagging（多 seed 平均降低方差）\n- 类别不平衡处理：sample_weight、有序回归（ordinal）与三分类对比\n- 伪标签（用测试集高置信预测做半监督）风险较高，若尝试必须严格用 OOF 验证是否真的提升\n\n## 必须交付（路径完全一致）\n1. `/workspace/submission.csv` —— `building_id,damage_grade`，86,868 行，整数 1/2/3\n2. `/workspace/oof_predictions.csv` —— `building_id,damage_grade`，260,601 行，真实 5 折 OOF\n3. 可复现代码（一条命令可从零复跑）\n4. `/workspace/REPORT.md` —— 更新：本轮尝试、对比结果、最终方案、错误分析\n5. `/workspace/.fishgroup/summary.md` —— 本轮做了什么/提升多少/失败尝试/下一步\n6. `/workspace/.fishgroup/metrics.json` —— 至少 `{\"cv_f1\": <最终值>}`，与 OOF 实算严格一致\n\n## CV 口径\nStratifiedKFold 5 折，`shuffle=True`，固定 `random_state`；`cv_f1` 必须是该 5 折 OOF 的 micro-F1。改动折划分会让分数不可比，不要改。\n\n## 纪律\n- 用 git 记录有意义节点（每次提交说明做了什么、CV 变化）\n- 不要读取或修改 `/seed`、`/control`，不要查看其他鱼的工作区\n- 时间预算：约 100 分钟；优先保证\"有提升且可交付\"，其次才是极限调参\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 9000,
+  "planId": "",
+  "createdAt": "2026-11-18T22:58:15.726Z"
+}

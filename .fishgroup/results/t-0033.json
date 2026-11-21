@@ -1,0 +1,34 @@
+{
+  "taskId": "t-0033",
+  "fishId": "fish-0004",
+  "status": "success",
+  "summary": "# 第五轮总结（fish-0004 墨尾）：CatBoost + XGB depth9 多 seed\n\n## 做了什么\n1. **起点保护**：动手前把第四轮交付（submission/oof/两个概率矩阵/metrics/REPORT/blend4 报告）\n   完整快照到 `best/round5_start/`，并核对 `submission.csv` 与 `best/round4/` 逐字节一致（0.75549）。\n2. **给 train3.py 加 CatBoost 路径**：以 v3 特征上 21 个类别列（8 结构类别 + geo1/2/3 + 5×2 区域众数）\n   作为 `cat_features`，用 CatBoost 原生有序目标统计实现\"折内 OOF 目标编码\"；depth8 / lr0.06。\n3. **训 CatBoost 成员 `c3cat`**：5 折全部前台逐折跑完 + assemble，单模 CV **0.75074**。\n4. **训 XGB depth9 seed 2024 成员 `c3xgbs2024`**（复用 c3xgb 的 ctx 配置），单模 **0.75459**；\n   与 seed42/seed7 组三 seed 等权平均成员 **`xgb3s`=0.75461**。\n5. **写 `blend5.py`**：把 cb/xgb_s2024/xgb3s 并入池，预注册 9 个固定权重方案，用**\"按内层 OOF 选最佳方案\"\n   流程的外层嵌套 5 折 CV（rs=2024）**判断是否替换第四轮方案。\n6. 交付、验收、备份 `best/round5/`，更新 `REPORT.md` 与 metrics。\n\n## 结果\n- **最终交付仍为 current_shipped，cv_f1 = 0.75549**（与第四轮逐字节一致，无回退、无提升）。\n- 验收：`FG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75549, \"label_dist_gap\": 0.0753}}`。\n- **多 seed 在单模层面有效**：`xgb3s` 0.75461 是所有 depth9 视角最高单模，高于任一单 seed（可复现）。\n- **但融合层面新成员没有净收益**：最优 OOF 方案 `all_v3_cb_r2x2`=0.75559 仅比基线 +0.00010（噪声级）；\n  **嵌套 CV 选择流程 = 0.75537 < 基线 0.75549**，各外层折胜出方案不唯一 → 按规则**不替换**。\n\n## 失败尝试 / 关键教训\n- **CatBoost 在本共享机上不可按 brief 跑**：depth8 + geo_level_3(11861 类) 原生类别的有序目标统计，\n  实测 ~0.67s/轮且每轮全验证集重复打分，**1500 轮单折 >25 分钟**、900 轮 10.1 分钟，均突破\n  \"单条 ≤10 分钟 / 禁后台\"硬约束。被迫压到 **700 轮 / early60**（每折 7~8 分钟）才守约束，\n  结果 best_iter≈699 **未收敛**、单模被欠训练拖累到 0.75074，无法在融合里产生净增益。\n  → \"CatBoost 无用\"是**受算力/约束限制的环境性结论**，非模型本身否定。\n- **训练期宿主 CPU 争用剧烈**：XGB 单折从 3.6 分钟恶化到 fold4 的 21 分钟；靠按折拆前台 + 阻塞等待\n  补齐产物，未丢失。多个 fold 因超 10 分钟被工具自动转后台，但均在回合内跑完并落盘（未跨回合）。\n- 三方向只有 depth9 多 seed 平均稳定提升单模，但对最终固定权重融合的边际仍在选择噪声内。\n\n## 下一步\n- 若放宽 CatBoost 算力/时限，把其跑满 ~1500 轮（有望升到 0.753+）再入池用嵌套 CV 复检。\n- 当前单鱼池已在 0.7555 平台，主增益应转向**跨鱼融合**：`xgb3s`/`cb`/`c3xgbs2024` 概率矩阵均已落盘。\n- grade1 边界（ordinal P(y≥2)/P(y≥3)）仍未在 v3+xgb 上系统重做。",
+  "metrics": {
+    "cv_f1": 0.75549,
+    "label_dist_gap": 0.0753
+  },
+  "git": {
+    "branch": "master",
+    "commit": "360fdcd",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75549,
+      "label_dist_gap": 0.0753
+    },
+    "notes": "OOF micro-F1=0.75549（260601 行）；提交分布与训练分布最大偏差 0.0753",
+    "at": "2026-11-20T02:54:50.573Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-20T00:46:34.005Z",
+  "finishedAt": "2026-11-20T02:54:54.525Z",
+  "logFile": "/control/fish/fish-0004/logs/t-0033.log",
+  "logTail": "[fishgroup] start t-0033 · 第五轮：CatBoost + XGB 多 seed · agent=qodercli model=qwen3.8-flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":7689942,\"duration_api_ms\":1061280,\"is_error\":false,\"num_turns\":68,\"result\":\"第五轮完成并通过验收（`cv_f1 = 0.75549`, `passed: true`）。\\n\\n**做了什么**\\n- 给 `train3.py` 加了 CatBoost 路径（21 个 `cat_features`：结构类别 + geo1/2/3 + 区域众数，用原生有序目标统计实现\\\"折内 OOF 目标编码\\\"）；逐折前台训出成员 `c3cat`，单模 **0.75074**。\\n- 训 XGB depth9 **seed 2024**（0.75459），与 seed42/seed7 组三 seed 等权平均 `xgb3s`（**0.75461**，全部 depth9 视角最高单模——多 seed 降方差在单模层面真实有效）。\\n- 写 `blend5.py`：新成员并入池，预注册 9 个固定权重方案，用**\\\"按内层 OOF 选最佳方案\\\"流程的外层嵌套 5 折 CV**判断是否替换。\\n\\n**结果 / 决策**\\n- 最优 OOF 方案 0.75559 仅比基线 +0.00010（噪声级），**嵌套 CV 选择流程 0.75537 < 基线 0.75549**，外层折胜出方案不唯一 → 按规则**不替换**，交付仍为 `current_shipped` 0.75549，`submission.csv` 与第四轮逐字节一致（起点保护无回退）。\\n\\n**关键约束冲突（已如实记录）**\\n- CatBoost depth8 + geo_level_3(11861 类) 在本共享机 ~0.67s/轮且每轮全验证集重打分，brief 的 1500 轮单折 >25 分钟，**突破\\\"单条≤10分钟/禁后台\\\"**；为守约束压到 700 轮（每折 7~8 分钟、未收敛），是其偏弱（0.7507）的主因——属算力受限的环境性结论。\\n\\n**产物**：`submission.csv`、`oof_predictions.csv`、`oof_probs_final.npy`(260601×3)、`test_probs_final.npy`(86868×3)、`blend5.py`、`artifacts/blend5_report.json`、`logs/cat_f*.log`、`logs/xgb2024_f*.log`、`best/round5_start/`、`best/round5/`，并更新 `metrics.json`/`REPORT.md`/`summary.md`。验收脚本 `passed: true`。无遗留训练进程。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":16.116994285714288,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"c2b701bb-d162-4359-b1fd-0cef040b65b5\",\"context_usage_ratio\":0.66705},\"modelUsage\":{\"qfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":16.116994285714288}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"3a3b0d9f-5217-4020-bcf7-13e288b61bc4\",\"session_id\":\"ca61518d-aa1b-4eb3-a3ad-ca7ef1a65915\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75549, \"label_dist_gap\": 0.0753}, \"notes\": \"OOF micro-F1=0.75549（260601 行）；提交分布与训练分布最大偏差 0.0753\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75549,\"label_dist_gap\":0.0753}\n"
+}

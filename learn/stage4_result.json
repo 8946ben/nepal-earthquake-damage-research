@@ -1,0 +1,37 @@
+[
+  {
+    "config": "leaf-wise leaves=8",
+    "best_iter": 1500,
+    "val_f1": 0.7221,
+    "val_logloss": 0.62061,
+    "sec": 9.6
+  },
+  {
+    "config": "leaf-wise leaves=31",
+    "best_iter": 1500,
+    "val_f1": 0.7444,
+    "val_logloss": 0.57742,
+    "sec": 12.6
+  },
+  {
+    "config": "leaf-wise leaves=127",
+    "best_iter": 1096,
+    "val_f1": 0.7499,
+    "val_logloss": 0.56231,
+    "sec": 17.8
+  },
+  {
+    "config": "level-wise depth=7",
+    "best_iter": 1497,
+    "val_f1": 0.749,
+    "val_logloss": 0.56804,
+    "sec": 22.5
+  },
+  {
+    "config": "sklearn HistGB 300\u8f6e",
+    "best_iter": 300,
+    "val_f1": 0.7271,
+    "val_logloss": 0.6132,
+    "sec": 15.3
+  }
+]

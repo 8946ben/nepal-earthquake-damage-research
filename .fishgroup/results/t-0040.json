@@ -1,0 +1,34 @@
+{
+  "taskId": "t-0040",
+  "fishId": "fish-0004",
+  "status": "success",
+  "summary": "# 第七轮总结（fish-0004 墨尾）：类 1 定向 + p1×k 校准 + ordinal 探索\n\n## 做了什么\n1. **起点保护**：动手前把交付四件套 + metrics + REPORT 快照到 `best/round7_start/`，\n   并确认 `submission.csv` 与第五轮（=第四轮）逐字节一致（0.75549）。\n2. **方向 1 类 1 权重**：给 `train3.py` 加 `--class1-weight`（XGB 走 `DMatrix(weight=)`、\n   LGBM 走 `fit(sample_weight=)`、CatBoost 走 `fit(sample_weight=)`），折内加权：\n   - XGB depth9 w=2.0 → 成员 `c3xgbc2` 单模 **0.75059**（对照 `c3xgb` 0.75429，**−0.0037**）；\n   - LGBM c3 w=1.5 → 成员 `c3lgbmc15` 单模 **0.75210**（对照 `lgbm_c3` 0.75365，**−0.0016**）。\n3. **方向 2 p1×k 严格嵌套校准**：写 `calib7.py`（k 网格 1.00~1.30，步长 0.005；\n   外层用模型自己的 5 折，k 只在其余 4 折上选、被打分的那折绝不参与），\n   另加 depth-2（内层再做 leave-one-fold-out）抗细网格选择过拟合。\n4. **方向 4（自主）ordinal 成员**：写 `train7.py`，两个 LightGBM 累积二分类\n   P(y≥2)/P(y≥3) → `P1=1−a, P2=a−b, P3=b`（先 `b←min(b,a)` 保证单调），\n   5 折每折 ~1.5 分钟，单模 **0.75274**。\n5. **统一决策**：写 `blend7.py`，预注册 11 个固定权重候选（含加权成员 add/replace/both、\n   ordinal add/replace/×2/全池），报原始 OOF、**按内层选最佳方案流程的外层嵌套 CV（rs=2024）**，\n   并对最佳方案叠加嵌套 k 校准；`--ship` 只在嵌套增益 ≥ +0.0002 时替换。\n6. 交付、验收、`best/round7/` 备份、更新 metrics/REPORT。\n\n## 结果\n- **最终交付仍为 current_shipped，cv_f1 = 0.75549**；`submission.csv` / 两个概率矩阵与起点\n  **md5 完全相同**（无回退、无提升）。验收 `FG_RESULT {\"passed\": true, \"cv_f1\": 0.75549}`。\n- **三个方向全部判负**：\n  - 加权成员入池：`add_xgb_c2` 0.75501（−0.00048）、`replace_xgb_c2` 0.75514、\n    `add_lgbm_c15` 0.75512、`both_c1w` 0.75458；\n  - 嵌套 k 校准：**0.75545（−0.00004）**，depth-2 口径 0.75549（0.00000），全 OOF 最优 k 恰为 **1.00**；\n  - ordinal 最佳候选 `replace_c3_ord` OOF **0.75562（+0.00013）**，但选择流程嵌套 CV\n    **0.75541 < 0.75549**，外层 5 折胜出方案不唯一（2/2/1 分散）→ 增益不可复现。\n\n## 关键发现（为什么类 1 定向注定亏）\nmicro-F1 即 accuracy，最优决策就是真实后验 argmax；类 1 加权（训练期先验 / 推理期 p1×k）\n都是离开校准后验往类 1 挪。证据链自洽：grade1 F1 确实从 0.6194 升到 0.6415（单模）/0.6243（融合），\n但类 1 预测数从 19803 涨到 26760，**每多召回 1 个真轻损要误伤 >1 个本来判对的中/重损**，\naccuracy 单调下降；k 曲线 1.00→1.30（0.75549→0.75433）同向单调。\n→ 青鳞的 0.75684→0.75710 依赖它自身底座对类 1 的**欠预测**；我这池子 k\\*=1.00，已在该先验局部最优。\n\n## 失败尝试 / 放弃项\n- **CatBoost 类 1 加权主动放弃**：第五轮已证明它在本机被压到 700 轮未收敛（单模 0.75074、\n  每折 7~8 分钟、5 折 40 分钟）；两算法权重已一致为负，预算投给 ordinal 探索更值。\n- **伪标签未重跑**：第四轮折内实验已判负（fold0 −0.0018 / fold1 +0.0013），本轮预算优先给 1/2/4。\n- ordinal 的错误与现有融合重叠度**最低**（融合判错样本上仅 93.5% 同样判错，xgb 为 95.6%），\n  这是本轮唯一有信号的方向，但幅度不够过嵌套门槛。\n\n## 下一步\n1. 主控做跨鱼融合时**不要统一给类 1 加权**，应按每条鱼自身的 k\\* 校准后再混（我的 k\\*=1.0）。\n2. 若要继续挖 ordinal：做 **XGBoost depth9 版 ordinal**（每折 2 个二分类 ~5 分钟），\n   单模若能上 0.7535，替换 c3 的 +0.00013 有放大的空间。\n3. 概率矩阵已落盘可直接跨鱼融合：`artifacts/ord7_{oof,test}_probs.npy`、\n   `c3xgbc2_*`、`c3lgbmc15_*`，以及本轮全部逐折 meta（含 `class1_weight` 字段）。",
+  "metrics": {
+    "cv_f1": 0.75549,
+    "label_dist_gap": 0.0753
+  },
+  "git": {
+    "branch": "master",
+    "commit": "a7c2564",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75549,
+      "label_dist_gap": 0.0753
+    },
+    "notes": "OOF micro-F1=0.75549（260601 行）；提交分布与训练分布最大偏差 0.0753",
+    "at": "2026-11-20T07:00:04.166Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-20T06:14:56.566Z",
+  "finishedAt": "2026-11-20T07:00:04.187Z",
+  "logFile": "/control/fish/fish-0004/logs/t-0040.log",
+  "logTail": "[fishgroup] start t-0040 · 第七轮：类 1 + 校准 · agent=qodercli model=qwen3.8-flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":2700403,\"duration_api_ms\":680171,\"is_error\":false,\"num_turns\":47,\"result\":\"第七轮完成并验收通过。结论：三个方向全部不过嵌套门槛，**保留 0.75549**（提交与起点 md5 逐字节一致，无回退）。\\n\\n做了什么：\\n- **类 1 权重**：给 `train3.py` 加 `--class1-weight`（XGB/LGBM/CatBoost 折内加权）。XGB depth9 w=2.0 → 0.75059（基线 0.75429），LGBM c3 w=1.5 → 0.75210（基线 0.75365）；入池后融合 0.75458~0.75514，全为负。\\n- **p1×k 严格嵌套校准**（`calib7.py`，k 只在内层 4 折选、外层折打分 + depth-2 抗细网格过拟合）：嵌套 0.75545（−0.00004），全 OOF 最优 k 恰为 1.00 → 无效。\\n- **自主方向 ordinal**（`train7.py`：两个累积二分类 P(y≥2)/P(y≥3) 还原三类概率）：单模 0.75274，最佳候选 `replace_c3_ord` OOF **0.75562（+0.00013）**，但「按内层选最佳方案」流程的外层嵌套 CV = **0.75541 < 0.75549**，胜出方案不唯一 → 按规则不替换。\\n\\n关键发现：micro-F1 即 accuracy，grade1 F1 虽从 0.6194 升到 0.6415，但类 1 预测数 19803→26760，每多召回一个轻损要误伤 >1 个原本判对的中/重损；训练期加权与推理期 k 缩放两条独立机制给出同一个负号，互为验证——我这池子在类 1 先验上已处局部最优，建议主控跨鱼融合时按各鱼自身 k\\\\* 校准而非统一加权。\\n\\n产物：`submission.csv`、`oof_predictions.csv`、`oof_probs_final.npy`(260601×3)、`test_probs_final.npy`(86868×3)、`.fishgroup/{metrics.json,summary.md}`、`REPORT.md` 第七轮章节、`artifacts/{blend7,calib7_shipped}_report.json`、`best/round7_start|round7/`，提交 `a7c2564`。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":4.538301785714285,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"642f77f4-5699-4c3a-b0a1-e1bd47d36cdc\",\"context_usage_ratio\":0.437295},\"modelUsage\":{\"qfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":4.538301785714285}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"b3d76eb1-21e2-4455-996d-e72d89459e85\",\"session_id\":\"7cbaa359-e72c-45c0-9d1b-16325cf103a2\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75549, \"label_dist_gap\": 0.0753}, \"notes\": \"OOF micro-F1=0.75549（260601 行）；提交分布与训练分布最大偏差 0.0753\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75549,\"label_dist_gap\":0.0753}\n"
+}

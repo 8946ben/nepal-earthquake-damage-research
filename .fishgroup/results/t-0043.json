@@ -1,0 +1,36 @@
+{
+  "taskId": "t-0043",
+  "fishId": "fish-0003",
+  "status": "success",
+  "summary": "# 第八轮总结（银梭 / fish-0003）：自由探索新信息 / 新结构\n\n本轮只做“新信息类型”或“新模型结构”，不重复跨轮已否定的三类动作\n（同分布特征、加 seed、拟合融合权重）。起点四件套已复制到 `best/`\n（`submission.csv` md5 c32d78ec… 与 `best/` 内一致）。\n\n新增脚本：`train8.py`（折安全 geo3 内 KNN 标签特征、伪标签、单调约束有序模型，\n逐折写 `frags/`，`--combine` 合并）。\n\n## 一、做了什么与结果（统一口径：StratifiedKFold(5, shuffle, 42)，micro-F1）\n\n单模对照基线 = `v3et_tegeo_ff75_82`（v3 + geo3/geo2 TE α=20，ET，ff=.75，seed82），\nfold0 = **0.75584**、CV = 0.75593。\n\n### 1) 折安全 geo3 内结构 KNN 标签特征（本轮核心新信息）\n\n- 结构空间：10 个数值特征全局 z-score 标准化 + 7 个分类字段不一致计数（权重 0.6）\n  + 11 个上部结构位 Hamming（权重 0.4），只在同 `geo_level_3_id` 内找邻居。\n- 防泄漏方案：外层第 f 折的 **pool = 其余 4 折**；pool 行用 pool 内 5 折内层 OOF\n  （自身/同内折标签永不进入特征），val 行与 test 行用整折 pool 标签。\n  查询行与参考行集合永久不相交，无 LOO 泄漏。\n- 特征块（两档 k）：邻居类别分布 p1/p2/p3、序数均值、最近距离、平均距离，加上 log(邻居数)。\n\n| 配置 | fold0 | 相对基线 |\n|---|---|---|\n| k=5,12，α=5（Gaussian σ=2） | 0.75459 | **−0.00125** |\n| k=12，α=20（强收缩） | 0.75505 | **−0.00079** |\n\n- 诊断：KNN 分布单独 argmax fold0 仅 **0.7189**（k=12）/ 0.6987（k=5），\n  低于“仅用 geo3 均值标签”的 0.7265，更远低于模型 0.75584。\n  邻居标签信号被 geo3 目标编码完全覆盖，加入只引入噪声并使早停提前（258 vs 641 轮）。\n  这与第七轮“邻居真实标签对照无增益”的结论一致，**判定该方向无效**。\n\n### 2) 伪标签（严格折安全：第 f 折伪标签只来自不含第 f 折的模型）\n\n伪标签源 = `frags/v3et_tegeo_ff75_82_f{f}.npz` 的 test 预测（该模型训练集严格不含第 f 折）。\n\n| 配置 | 伪标签行数（占 test） | fold0 | 相对基线 |\n|---|---|---|---|\n| conf≥0.95，权重 0.5 | 8,069（9.3%） | 0.75574 | −0.00010 |\n| conf≥0.80，权重 1.0 | 40,640（46.8%） | 0.75509 | −0.00075 |\n\n置信度高时近似中性、放量后明显变差（自身错误被强化）。**无效**。\n\n### 3) 新组合结构（全部参数无关、不拟合权重）\n\n| 方案 | CV | Δ vs 0.75669 |\n|---|---|---|\n| 算术平均（现行交付） | 0.75669 | — |\n| 几何平均 | 0.75647 | −0.00022 |\n| 秩平均 | 0.75642 | −0.00027 |\n| logit 均值 | 0.75646 | −0.00023 |\n| 中位数 | 0.75641 | −0.00028 |\n| 幂平均 t=0.5 / t=2 | 0.75646 / 0.75671 | −0.00023 / +0.00002 |\n| 截尾均值 | 0.75650 | −0.00019 |\n| 累积空间混合 base9+r7hier（w=0.2~0.5） | 0.75655 → 0.75607 | ≤ −0.00014 |\n| 累积空间 logit 混合（w=0.3/0.5） | 0.75636 / 0.75610 | ≤ −0.00033 |\n| 嵌套累积双阈值决策（折内选 t2,t3） | 0.75639 | −0.00030 |\n\n结论：融合层饱和在本轮再次被独立确认（任何新组合规则都不超过算术平均）。\n\n### 4) 新模型结构：单调约束有序模型\n\n物理先验：高度、楼层、房龄、土坯/泥浆类材料 → 受损风险单调增；工程 RC、水泥砖 → 风险降。\n两阶段二分类 P(y≥2)、P(y≥3) + LightGBM `monotone_constraints`（method=basic）。\n\n| 模型 | fold0 | 相对基线 |\n|---|---|---|\n| 单调有序（244/399 轮） | 0.75430 | **−0.00154** |\n\n强先验与真实交互（材料×高度等）冲突，**无效**。\n\n## 二、判定\n\n- 所有新信息/新结构候选（单模、组合、决策规则）提升均 ≤ +0.00002，远低于本轮\n  **≥0.0005** 的替换门槛，且候选与基线概率相关 0.992–0.995（无多样性价值）。\n- **保留 base9 等权交付，CV = 0.75669**，交付四件套未变：\n  `submission.csv`、`oof_predictions.csv`、`oof_probs_final.npy`（260601×3）、\n  `test_probs_final.npy`（86868×3）。\n- 复核：用 9 个矩阵重算等权 OOF 与 `oof_probs_final.npy` 最大差 1.7e-7；\n  提交行序与 `submission_format.csv` 完全一致，预测与 `test_probs_final` argmax 100% 一致。\n- 验收：`FG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75669, \"label_dist_gap\": 0.0685}}`\n\n## 三、为什么本轮结论可信（防泄漏要点）\n\n1. KNN 标签特征：训练行只使用内层 OOF 邻居，val/test 使用整折 pool，查询与参考不相交。\n2. 伪标签：对第 f 折只使用“训练集不含第 f 折”的模型的 test 预测，杜绝跨折污染；\n   未使用 5 折平均 test 预测（那会间接见过第 f 折标签）。\n3. 阈值/决策规则：折内选参（其余 4 折），被评估折从不参与选参。\n4. 组合规则：零参数（无任何在 OOF 上拟合的量），不存在权重过拟合。\n5. 第七轮的教训继续适用：任何基于 OOF 预测的邻域/平滑后处理必须先做真实标签对照。\n\n## 四、下一步建议\n\n1. 在现有 38 个字段内的信息已被榨干：单模、融合、校准、邻域标签、伪标签、单调先验\n   六条线全部在 ±0.0005 内波动，**不要再重复这些方向**。\n2. 若要再提升，只应考虑**外生数据**（真实经纬度/地形/场地烈度/建筑普查）或\n   换用真正异族的强学习器（本环境无 XGBoost/CatBoost，sklearn ExtraTrees 已证弱）。\n3. 跨鱼融合只接受等权、且成员概率相关应 < ~0.98；本轮候选相关 0.992+，无融合价值。\n\n## 五、复现命令\n\n```bash\ncd /workspace\n# 1) KNN 标签特征（fold0，约 3–4 分钟/折）\nLGB_THREADS=32 python3 train8.py --tag r8knn_82  --neighbor --ks 5,12 --only-folds 0\nLGB_THREADS=32 python3 train8.py --tag r8knn2_82 --neighbor --ks 12 --nb-alpha 20 --only-folds 0\n# 2) 伪标签（fold0）\nLGB_THREADS=32 python3 train8.py --tag r8ps05_82 --pseudo-from v3et_tegeo_ff75_82 --pconf 0.95 --pw 0.5 --only-folds 0\nLGB_THREADS=32 python3 train8.py --tag r8ps08_82 --pseudo-from v3et_tegeo_ff75_82 --pconf 0.80 --pw 1.0 --only-folds 0\n# 3) 单调约束有序（fold0）\nLGB_THREADS=32 python3 train8.py --tag r8mono_82 --mono --only-folds 0\n# 4) 交付验收\npython3 /seed/*/check_submission.py\n```",
+  "metrics": {
+    "cv_f1": 0.75669,
+    "prev_best": 0.75531,
+    "round": 8,
+    "label_dist_gap": 0.0685
+  },
+  "git": {
+    "branch": "master",
+    "commit": "4e86338",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75669,
+      "label_dist_gap": 0.0685
+    },
+    "notes": "OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685",
+    "at": "2026-11-20T08:34:25.321Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-20T08:05:55.329Z",
+  "finishedAt": "2026-11-20T08:34:25.883Z",
+  "logFile": "/control/fish/fish-0003/logs/t-0043.log",
+  "logTail": "[fishgroup] start t-0043 · 第八轮：自由探索新信息/新结构 · agent=qodercli model=DeepSeek-Flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":1704466,\"duration_api_ms\":421644,\"is_error\":false,\"num_turns\":39,\"result\":\"本轮完成。以下为要点：\\n\\n**结论：无候选达到 +0.0005 门槛，交付保持 base9 等权（CV 0.75669），`check_submission.py` 已通过。**\\n\\n探明的三条新信息/新结构路径（均严格折安全）：\\n1. **geo3 内结构 KNN 标签特征**（`train8.py`）：pool 行用内层 OOF 邻居、val/test 用整折 pool，查询与参考永不相交。fold0 两套配置分别为 0.75459 / 0.75505（基线 0.75584）。诊断显示该 KNN 分布单独只有 0.7189，低于仅 geo3 均值标签的 0.7265——信息已被 geo3 目标编码吸收。\\n2. **伪标签**：第 f 折只使用不含第 f 折模型的 test 预测（不使用 5 折平均）。conf≥0.95/w0.5 为 0.75574（−0.0001，中性），放量 conf≥0.8/w1.0 降至 0.75509。\\n3. **单调约束有序模型**：fold0 0.75430（−0.0015），物理先验与材料×高度交互冲突。\\n\\n另做零参数组合与决策检验：几何/秩/logit/中位数/幂/截尾平均、累积空间混合、嵌套累积双阈值——全部 ≤ 算术平均（最好 +0.00002），融合层饱和再次被独立确认。\\n\\n**交付核验**：`oof_probs_final.npy`（260601×3）与 9 矩阵等权重算最大差 1.7e-7；`test_probs_final.npy`（86868×3）与提交 argmax 100% 一致；四件套与 `best/` md5 完全一致。`FG_RESULT {\\\"passed\\\": true, \\\"cv_f1\\\": 0.75669}`。\\n\\n文档已写入 `.fishgroup/summary.md`、`.fishgroup/metrics.json`、`REPORT.md` 第 14 节。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":6.280786404571428,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"fa617dc2-acc8-486f-863d-8316984d7e55\",\"context_usage_ratio\":0.585155},\"modelUsage\":{\"dfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":6.280786404571428}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"b95a316f-01c8-4377-9fb8-b1623a37d94c\",\"session_id\":\"d6a6e54a-2b83-477a-98c9-c7ec6253f210\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75669, \"label_dist_gap\": 0.0685}, \"notes\": \"OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75669,\"label_dist_gap\":0.0685}\n"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "t-0043",
+  "fishId": "fish-0003",
+  "round": 1,
+  "title": "第八轮：自由探索新信息/新结构",
+  "prompt": "# 第八轮：自由探索（只做真正的新信息 / 新结构）\n\n## 先读\n`/workspace/PROGRESS.md`、`/workspace/REPORT.md`、`.fishgroup/metrics.json`、`best/`、你最近的实验脚本。\n\n## 现状（主控同步）\n- 跨鱼固定等权融合 CV 0.75723，线上 0.7560（LB #3）；权重拟合版本（hill7）线上反而更低，**融合层已饱和**。\n- 类 1 样本加权只在青鳞的 LGB_Deep319 上有效；平移到其他模型会掉 0.002~0.004。\n- 因此：**继续加同分布特征、加 seed、调融合权重都不会有收益**，本轮禁止再重复这三类。\n\n## 本轮要求\n自由探索，但必须是**新的信息结构**或**新的模型结构**。可参考（不限于）：\n- 折安全的邻域标签特征：同 geo3 内特征空间 KNN 的邻域类别均值/分布，标签只来自训练折（内层 OOF），\n  测试用整折训练标签。这是目前唯一没被覆盖的信息类型，但必须严格防泄漏。\n- 有序回归 + 代价敏感阈值：P(y≥2)、P(y≥3) 两阈值，阈值在折内选。\n- 两阶段层级模型（1 vs {2,3} 再 {2,3}）作为独立成员并入。\n- 伪标签（conf≥0.95）严格嵌套验证，提升 <0.0005 就放弃。\n你也可以自己调研其他方法（可查阅思路，但不得引入外部数据）。\n\n## 判定标准（本轮收紧）\n- 融合一律用**固定等权**，不允许在 OOF 上拟合权重。\n- 只有嵌套 CV 提升 **≥0.0005** 才替换交付；小于这个数视为无效，保留你当前最佳。\n- 必须导出 `oof_probs_final.npy`（260601×3）与 `test_probs_final.npy`（86868×3），供主控重做等权融合。\n\n## 硬性约束\n1. 禁止后台执行；按折拆命令，单条 ≤10 分钟。\n2. 整轮预算 3 小时；接近预算先收尾导出。\n3. 起点保护：动手前复制交付四件套到 `best/`。\n4. 交付物：`submission.csv`、`oof_predictions.csv`、概率矩阵、`.fishgroup/metrics.json`、\n   `.fishgroup/summary.md`、`REPORT.md`。\n5. 验收：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`。\n6. 交付并验收后立即结束回合。\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1，不要改折划分。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 10800,
+  "planId": "",
+  "createdAt": "2026-11-20T08:05:52.011Z"
+}

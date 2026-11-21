@@ -1,0 +1,12 @@
+{
+  "id": "t-0024",
+  "fishId": "fish-0002",
+  "round": 1,
+  "title": "第三轮：自由探索继续提升",
+  "prompt": "# 第三轮：自由探索，继续提升\n\n## 先读\n`/workspace/PROGRESS.md` —— 当前成绩表、已尝试方法清单、失败教训、本轮要求。动手前也请读自己的 `.fishgroup/metrics.json`、`best/`、`REPORT.md`。\n\n## 本轮目标\n在你的 `best/` 基础上继续提升单鱼 CV。方向由你自己决定，不做指定。可以挑战的方向举例（不限于此）：\n- 特征：新的地理/空间统计、结构组合、交叉特征\n- 模型：新的模型家族或参数区间、损失函数、多 seed\n- 训练：重采样、代价敏感、伪标签、分组建模\n- 融合：你自有模型的融合方式\n\n但必须遵守 PROGRESS.md 里「不要重复」的清单，尤其是 LOO 目标编码（已证明泄漏）。\n\n## 硬性要求\n1. **起点保护**：动手前把当前 `submission.csv`、`oof_predictions.csv`、`.fishgroup/metrics.json`、概率矩阵复制到 `best/`；最终分数低于当前最佳就回滚并说明\n2. **必须导出最终方案的概率矩阵**：`oof_probs_final.npy`（260601×3，真实 5 折 OOF）与 `test_probs_final.npy`（86868×3），供主控做跨鱼融合\n3. **禁止后台执行**：不许 `&`、`nohup`、`setsid`、`disown`；长训练按折拆成多次前台命令\n4. **交付物**（路径不变）：\n   - `/workspace/submission.csv`（86,868 行，行序与 `data/submission_format.csv` 一致，整数 1/2/3）\n   - `/workspace/oof_predictions.csv`（260,601 行，真实 5 折 OOF）\n   - 可复现代码（一条命令可从零复跑本轮最终方案）\n   - `/workspace/.fishgroup/metrics.json`（含 `cv_f1`）\n   - `/workspace/.fishgroup/summary.md`、`/workspace/REPORT.md`（本轮尝试、结果、失败、下一步）\n5. **验收**：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`\n6. 交付并验收通过后**立即结束回合**，不要继续写额外分析\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1，不要改折划分。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 9000,
+  "planId": "",
+  "createdAt": "2026-11-19T09:30:43.184Z"
+}

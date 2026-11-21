@@ -1,0 +1,35 @@
+{
+  "taskId": "t-0029",
+  "fishId": "fish-0003",
+  "status": "success",
+  "summary": "# fish-0003（银梭）第四轮总结：补完第三轮实验并落地\n\n## 本轮做了什么\n\n1. **先保产物**：把起点（第二轮四模型等权融合）的概率矩阵导出为\n   `oof_probs_final.npy` / `test_probs_final.npy`（CV 0.75531），随时可交付。\n2. **接手未完成实验**：第三轮在 `frags/` 留下大量只跑了 fold 0–1 的 v3 片段（v3 特征 = v2 + geo3 建造工艺画像/质量聚合/组内百分位/组合计数，外加折内 geo 目标编码）。本轮没有另起方向，补全 fold 2–4：\n   - 7 个 v3 LightGBM extra_trees 配置（不同 seed / lr / leaves / ff / TE 键）\n   - 有序两阈值二分类（v3ord_11）、multiclassova（v3ova_51）\n   每次前台命令 ≤3 折、单折 2–5 分钟，无后台执行。\n3. 全部折齐后合并、评估，最终 **9 个 v3 模型等权融合**。\n4. 融合权重用 leave-one-fold-out 折外验证：爬山权重 0.75631 < 等权 0.75669 → 判定权重搜索过拟合，采用固定等权。\n5. 落盘全部交付物并跑独立验收，`FG_RESULT passed: true`。\n\n## 结果\n\n- 最终 CV micro-F1：**0.75669**（上一轮 0.75531，**+0.00138**）。\n- 单模最佳 `v3et_tegeo_ff75_82` = 0.75593（第二轮最佳单模 0.75455，+0.00138）。\n- 其余单模：lr03 0.75591 / l128 0.75556 / base 0.75538 / l192 0.75532 / no-TE 0.75528 / TE-all 0.75477 / ova 0.75414 / ord 0.75401。\n- 各折（最终融合）：0.75835 / 0.75537 / 0.75787 / 0.75798 / 0.75388。\n- 错误率 24.33%；类 F1：1=0.626、2=0.801、3=0.707；63% 的错误被判为 2 类（有序边界仍是瓶颈）。\n- 提交分布 7.88% / 63.74% / 28.39%，与训练分布最大偏差 0.0685。\n\n## 失败/放弃的尝试\n\n- **OOF 权重爬山**：样本内 0.75627→0.75682，折外 0.75631，低于等权 0.75669 → 过拟合，放弃。\n- **并入第二轮模型或 13 模型全池**：0.75649–0.75653，弱且高相关成员稀释融合。\n- **TE 键包含交互键（te-keys=all）**：0.75477，低于仅 geo 键。\n- **leaves=192**：0.75532，无增益。\n- `v3hgb_91`（0.7515）、`v3reg_61`（0.7507）、`v3et_te_256_78`（0.75473）只有 2 折且价值低，未补折。\n\n## 产物\n\n- `submission.csv`（86,868 行，行序同模板，整数 1/2/3）\n- `oof_predictions.csv`（260,601 行，真实 5 折 OOF）\n- `oof_probs_final.npy`（260601×3）、`test_probs_final.npy`（86868×3），供主控跨鱼融合\n- 单模型概率 `oof_probs_<tag>.npy` / `tests_probs_<tag>.npy`、`frags/*.npz`、`logs/run_*.json`\n- 复现：`bash run_final.sh`（有缓存时约 5 分钟；从零约 100 分钟，前台分块）\n- 验收：`python3 /seed/*/check_submission.py` → `passed: true`，cv_f1=0.75669\n\n## 下一步（若还有一轮）\n\n- 空间滞后特征：geo3 相邻单元（同 geo2 内）的折内标签统计，可能突破有序边界。\n- 新模型家族（CatBoost/XGBoost 若可用）做多样性，预计融合 +0.0003~0.0005。\n- 多 seed 扩展等权池（每加一个同构 ET 收益递减，约 +0.0001 量级），性价比低于新家族。",
+  "metrics": {
+    "cv_f1": 0.75669,
+    "prev_best": 0.75531,
+    "label_dist_gap": 0.0685
+  },
+  "git": {
+    "branch": "master",
+    "commit": "95aa5ad",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75669,
+      "label_dist_gap": 0.0685
+    },
+    "notes": "OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685",
+    "at": "2026-11-19T15:18:49.817Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-19T13:54:01.863Z",
+  "finishedAt": "2026-11-19T15:18:52.397Z",
+  "logFile": "/control/fish/fish-0003/logs/t-0029.log",
+  "logTail": "[fishgroup] start t-0029 · 第四轮：续跑并落地 · agent=qodercli model=DeepSeek-Flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":5082527,\"duration_api_ms\":193234,\"is_error\":false,\"num_turns\":46,\"result\":\"第四轮完成，验收通过。\\n\\n## 结果\\n\\n- **最终 CV micro-F1 = 0.75669**（上一轮 0.75531，**+0.00138**），折划分未变：`StratifiedKFold(5, shuffle=True, random_state=42)`\\n- 做法：接手第三轮半成品实验，补全 `frags/` 中 7 个 v3 LightGBM 配置 + 有序/OVA 模型的 fold 2–4（每次前台 ≤3 折、单折 2–5 分钟），再对 9 个模型做等权融合\\n- 单模最佳 `v3et_tegeo_ff75_82` = 0.75593（v3 特征 + 折内 geo 目标编码 + extra_trees）\\n- 权重用 leave-one-fold-out 折外验证：爬山 0.75631 < 等权 0.75669，故采用固定等权；并入第二轮弱模型反而降到 0.7565\\n\\n## 交付物\\n\\n| 文件 | 状态 |\\n|---|---|\\n| `submission.csv` | 86,868 行，行序同模板，整数 1/2/3 |\\n| `oof_predictions.csv` | 260,601 行，真实 5 折 OOF |\\n| `oof_probs_final.npy` / `test_probs_final.npy` | 260601×3 / 86868×3 |\\n| `.fishgroup/metrics.json` | `cv_f1: 0.75669` |\\n| `.fishgroup/summary.md`、`REPORT.md` | 本轮尝试/失败/下一步 |\\n| 复现 | `bash run_final.sh`（缓存下约 5 分钟，从零分块前台约 100 分钟） |\\n\\n独立验收：`FG_RESULT {\\\"passed\\\": true, \\\"cv_f1\\\": 0.75669}`。起点保护已完成，`best/` 保留第二轮备份，本轮分数高于起点。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":1.7217546548571423,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"6886d88e-9313-45e1-828d-5bd15520191e\",\"context_usage_ratio\":0.36728},\"modelUsage\":{\"dfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":1.7217546548571423}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"2889e739-942f-45ce-8be3-d8a7582d60f8\",\"session_id\":\"1e1f6a1b-541f-4d86-9e2b-68617f6a7901\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75669, \"label_dist_gap\": 0.0685}, \"notes\": \"OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75669,\"label_dist_gap\":0.0685}\n"
+}

@@ -1,0 +1,24 @@
+# 大型实验产物（本地生成，勿入库）
+experiments/
+
+# 二进制模型/概率矩阵（远端服务器上，体积大且可重算）
+*.npy
+*.npz
+*.pkl
+*.mmap
+*.zip
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 数据集（体积大，来源为任务目录）
+nepal-earthquake-damage-agent-task/data/
+nepal-earthquake-damage-research/data/
+
+# 状态快照与临时目录
+.fishgroup/*.bak-*
+.fishgroup/build/
+.fishgroup/logs/
+.screenshots/
+.trae-html-share-packages/

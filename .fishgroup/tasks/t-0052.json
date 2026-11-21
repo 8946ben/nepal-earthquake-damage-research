@@ -1,0 +1,12 @@
+{
+  "id": "t-0052",
+  "fishId": "fish-0004",
+  "round": 1,
+  "title": "第十轮：高错误geo1区域模型",
+  "prompt": "# 第十轮（墨尾）：高错误 geo1 区域专门化\n\n## 背景（主控错误分析）\n当前融合 CV 0.75723，全局错误率 24.3%。按 geo1 统计，最差的 6 个区明显偏高：\n\n| geo1 | 错误率 | 样本数 |\n|---|---|---|\n| 27 | 30.1% | 12,532 |\n| 8 | 30.0% | 19,080 |\n| 11 | 29.0% | 8,220 |\n| 13 | 28.5% | 9,608 |\n| 3 | 28.2% | 7,540 |\n| 26 | 28.0% | 22,615 |\n\n合计约 8 万样本，错误率比全局高 4~6 个点。\n\n## 本轮任务\n1. 用你现有的 v3 特征与固定权重方案，对上述 6 个 geo1 分别训练**区域专门模型**\n   （或联合训练一个带 geo1 强交互的模型），与全局模型在同一折上对比这 6 个区的错误率。\n2. 若能提升，尝试两种合并方式（严格嵌套）：\n   - 区域内用专门模型、区域外用全局模型\n   - 全局概率与区域模型概率按固定权重（如 0.5/0.5）融合\n3. 判定：全量 260,601 的 OOF micro-F1 提升 ≥0.0005 才算有效；否则保留当前交付。\n4. 注意区域内样本量 7.5k~22.6k，5 折后每折仍够训；不要用区域外的标签信息。\n\n## 需额外导出（供主控跨鱼融合）\n- 若得到有效的区域方案：`/workspace/p10_region_oof.npy`（260601×3）、`p10_region_test.npy`（86868×3）\n- 以及你最终的 `oof_probs_final.npy` / `test_probs_final.npy`\n\n## 硬性约束\n1. 禁止后台执行；按折拆命令，单条 ≤10 分钟。\n2. 预算 3.5 小时；接近预算先导出概率。\n3. 起点保护：复制交付四件套到 `best/r10/`。\n4. 交付物：`submission.csv`、`oof_predictions.csv`、概率矩阵、`.fishgroup/metrics.json`、\n   `.fishgroup/summary.md`、`REPORT.md`。\n5. 验收：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`。\n6. 交付并验收后立即结束回合。\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 12600,
+  "planId": "",
+  "createdAt": "2026-11-21T04:19:25.136Z"
+}

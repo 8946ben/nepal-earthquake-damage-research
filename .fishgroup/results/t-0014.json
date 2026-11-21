@@ -1,0 +1,28 @@
+{
+  "taskId": "t-0014",
+  "fishId": "fish-0004",
+  "status": "failed",
+  "summary": "任务结束，但 agent 没有写 .fishgroup/summary.md。",
+  "metrics": {},
+  "git": {
+    "branch": "master",
+    "commit": "09f392e",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": false,
+    "metrics": {},
+    "notes": "缺少 /workspace/submission.csv",
+    "at": "2026-11-18T17:11:33.776Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "agent exit 0; verification=false",
+  "startedAt": "2026-11-18T17:05:44.142Z",
+  "finishedAt": "2026-11-18T17:11:37.606Z",
+  "logFile": "/control/fish/fish-0004/logs/t-0014.log",
+  "logTail": "[fishgroup] start t-0014 · 第一轮：震害等级预测高 CV F1 基线（重发） · agent=qodercli model=qwen4-max\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":333999,\"duration_api_ms\":248839,\"is_error\":false,\"num_turns\":22,\"result\":\"代码与脚本已就绪，三个模型（LightGBM-LOO、CatBoost、XGBoost 待启动）正在后台训练。目前结果：\\n\\n- 基线 LightGBM（无目标编码）：fold F1 ≈ 0.747–0.750\\n- 旧版折内目标编码：0.7429（自身标签泄漏导致早停过拟合，已改为 leave-one-out 编码重跑）\\n\\n等待训练完成通知后继续融合与交付。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":8.995760714285714,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"9eae9283-7dfc-45cd-a634-b318987a6f01\",\"context_usage_ratio\":0.20427},\"modelUsage\":{\"qmodel_latest\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":8.995760714285714}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"8056a4b9-17a9-4469-9fdb-c6c6b0dad466\",\"session_id\":\"76bf0c9c-a8dd-4010-895b-b8fc76c471db\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": false, \"metrics\": {}, \"notes\": \"缺少 /workspace/submission.csv\"}\n[fishgroup] 验收 exit=0 passed=false metrics={}\n"
+}

@@ -1,0 +1,40 @@
+{
+  "taskId": "t-0015",
+  "fishId": "fish-0001",
+  "status": "failed",
+  "summary": "执行失败：agent 执行超时",
+  "metrics": {
+    "cv_f1": 0.75539,
+    "cv_macro_f1": 0.70885,
+    "cv_logloss": 0.54864,
+    "lgb1_cv_f1": 0.75406,
+    "lgb2_cv_f1": 0.75401,
+    "lgb_ordinal_cv_f1": 0.75399,
+    "xgb_cv_f1": 0.75457,
+    "label_dist_gap": 0.073
+  },
+  "git": {
+    "branch": "master",
+    "commit": "00fa1cd",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75539,
+      "label_dist_gap": 0.073
+    },
+    "notes": "OOF micro-F1=0.75539（260601 行）；提交分布与训练分布最大偏差 0.0730",
+    "at": "2026-11-18T19:06:19.964Z"
+  },
+  "agentExitCode": 143,
+  "agentTimedOut": true,
+  "error": "agent 执行超时",
+  "startedAt": "2026-11-18T18:06:17.829Z",
+  "finishedAt": "2026-11-18T19:06:20.128Z",
+  "logFile": "/control/fish/fish-0001/logs/t-0015.log",
+  "logTail": "-                \"xgb_cv_f1\": m_scores[\"XGB_Hist_D9\"][\"cv_f1\"],\n+                \"xgb_cv_f1\": m_scores[\"XGB_Hist_D8\"][\"cv_f1\"],\n             },\n             f,\n             indent=2,\n             ensure_ascii=False,\n[stderr] \u001b[0m← \u001b[0mEdit evaluate_and_analyze.py\nIndex: evaluate_and_analyze.py\n===================================================================\n--- evaluate_and_analyze.py\n+++ evaluate_and_analyze.py\n@@ -34,9 +34,9 @@\n     models = [\n         (\"LGB1_Cat_255\", oof_lgb1, test_lgb1),\n         (\"LGB2_Num_159\", oof_lgb2, test_lgb2),\n         (\"LGB3_Ordinal\", oof_ord, test_ord),\n-        (\"XGB_Hist_D9\", oof_xgb, test_xgb),\n+        (\"XGB_Hist_D8\", oof_xgb, test_xgb),\n     ]\n \n     print(\"=== 1. Individual 5-Fold OOF Performance ===\")\n     for name, oof_m, _ in models:\n[stderr] > build · gemini-4-argon\n[stderr] \u001b[0m← \u001b[0mEdit train.py\nIndex: train.py\n===================================================================\n--- train.py\n+++ train.py\n@@ -360,8 +360,18 @@\n         f1_ens = f1_score(y_va, fold_ens.argmax(axis=1), average=\"micro\")\n         ll_ens = log_loss(y_va, fold_ens)\n         print(f\"  >> Fold {fold + 1} Ensemble F1={f1_ens:.5f} | LogLoss={ll_ens:.5f} (Fold time={time.time()-f_t0:.1f}s)\", flush=True)\n \n+        # Save incremental checkpoint after each fold\n+        np.save(\"artifacts/oof_lgb1.npy\", oof_lgb1)\n+        np.save(\"artifacts/test_lgb1.npy\", test_lgb1)\n+        np.save(\"artifacts/oof_lgb2.npy\", oof_lgb2)\n+        np.save(\"artifacts/test_lgb2.npy\", test_lgb2)\n+        np.save(\"artifacts/oof_ord.npy\", oof_ord)\n+        np.save(\"artifacts/test_ord.npy\", test_ord)\n+        np.save(\"artifacts/oof_xgb.npy\", oof_xgb)\n+        np.save(\"artifacts/test_xgb.npy\", test_xgb)\n+\n         fold_logs.append({\n             \"fold\": fold + 1,\n             \"lgb1_f1\": float(f1_m1),\n             \"lgb2_f1\": float(f1_m2),\n[stderr] > build · gemini-4-argon\n[stderr] \u001b[93m\u001b[1m! \u001b[0mretrying (attempt 2): Timed out waiting for response headers\n[stderr] \u001b[0m$ \u001b[0mpython3 train.py | tee artifacts/train.log\n[1/5] Loading raw dataset...\n[2/5] Building domain, interaction, frequency & regional contextual features...\nBase feature matrix ready: train=(260601, 156), test=(86868, 156) (7.2s)\n[3/5] Running 5-Fold StratifiedKFold training across 4 diverse model families...\n\n--- Fold 1 / 5 ---\n  [LGB1-255] F1=0.75394 | LogLoss=0.55079 | iter=154 (51.5s)\n  [LGB2-Num] F1=0.75509 | LogLoss=0.54962 | iter=253 (54.7s)\n  [LGB3-Ord] F1=0.75361 | LogLoss=0.55191 (39.0s)\n/home/agent/.local/lib/python3.11/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.\n  warnings.warn(\n  [XGB-D8]   F1=0.75486 | LogLoss=0.54954 | iter=324 (63.0s)\n  >> Fold 1 Ensemble F1=0.75532 | LogLoss=0.54783 (Fold time=215.0s)\n\n--- Fold 2 / 5 ---\n  [LGB1-255] F1=0.75370 | LogLoss=0.55268 | iter=142 (47.6s)\n  [LGB2-Num] F1=0.75334 | LogLoss=0.55156 | iter=241 (52.0s)\n  [LGB3-Ord] F1=0.75365 | LogLoss=0.55255 (34.1s)\n/home/agent/.local/lib/python3.11/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.\n  warnings.warn(\n  [XGB-D8]   F1=0.75437 | LogLoss=0.55067 | iter=360 (69.4s)\n  >> Fold 2 Ensemble F1=0.75503 | LogLoss=0.54946 (Fold time=209.7s)\n\n--- Fold 3 / 5 ---\n  [LGB1-255] F1=0.75493 | LogLoss=0.54908 | iter=142 (47.9s)\n  [LGB2-Num] F1=0.75510 | LogLoss=0.54782 | iter=222 (49.4s)\n  [LGB3-Ord] F1=0.75520 | LogLoss=0.55019 (35.8s)\n/home/agent/.local/lib/python3.11/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.\n  warnings.warn(\n  [XGB-D8]   F1=0.75673 | LogLoss=0.54831 | iter=349 (70.3s)\n  >> Fold 3 Ensemble F1=0.75668 | LogLoss=0.54632 (Fold time=210.0s)\n\n--- Fold 4 / 5 ---\n  [LGB1-255] F1=0.75522 | LogLoss=0.55298 | iter=153 (50.1s)\n  [LGB2-Num] F1=0.75489 | LogLoss=0.55178 | iter=245 (52.9s)\n  [LGB3-Ord] F1=0.75482 | LogLoss=0.55408 (39.1s)\n/home/agent/.local/lib/python3.11/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.\n  warnings.warn(\n  [XGB-D8]   F1=0.75551 | LogLoss=0.55132 | iter=322 (63.1s)\n  >> Fold 4 Ensemble F1=0.75631 | LogLoss=0.54974 (Fold time=211.7s)\n\n--- Fold 5 / 5 ---\n  [LGB1-255] F1=0.75249 | LogLoss=0.55252 | iter=150 (49.5s)\n  [LGB2-Num] F1=0.75163 | LogLoss=0.55160 | iter=246 (53.2s)\n  [LGB3-Ord] F1=0.75267 | LogLoss=0.55456 (35.7s)\n/home/agent/.local/lib/python3.11/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.\n  warnings.warn(\n  [XGB-D8]   F1=0.75138 | LogLoss=0.55153 | iter=315 (61.9s)\n  >> Fold 5 Ensemble F1=0.75363 | LogLoss=0.54984 (Fold time=206.8s)\n/home/agent/.local/lib/python3.11/site-packages/sklearn/metrics/_classification.py:304: UserWarning: The y_prob values do not sum to one. Make sure to pass probabilities.\n  warnings.warn(\n\n[4/5] Evaluating 5-Fold Out-Of-Fold Metrics & Ensembling...\n  LGB1_Cat_255   : 5-Fold OOF micro-F1 = 0.75406 | LogLoss = 0.55161\n  LGB2_Num_159   : 5-Fold OOF micro-F1 = 0.75401 | LogLoss = 0.55048\n  LGB3_Ordinal   : 5-Fold OOF micro-F1 = 0.75399 | LogLoss = 0.55266\n  XGB_Hist_D8    : 5-Fold OOF micro-F1 = 0.75457 | LogLoss = 0.55028\n  Soft-Voting Ensemble (raw argmax): 5-Fold OOF micro-F1 = 0.75539 | LogLoss = 0.54864\n  OOF Threshold-Adjusted micro-F1 = 0.75503 (multipliers=[1.         1.0196643  1.01928697])\n  -> Using standard argmax probability predictions!\n\n[5/5] Generating oof_predictions.csv, submission.csv, and metrics.json...\n\nAll done in 1146.7s! Final 5-Fold OOF micro-F1 = 0.75539\n[stderr] > build · gemini-4-argon\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75539, \"label_dist_gap\": 0.073}, \"notes\": \"OOF micro-F1=0.75539（260601 行）；提交分布与训练分布最大偏差 0.0730\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75539,\"label_dist_gap\":0.073}\n"
+}

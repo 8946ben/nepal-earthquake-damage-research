@@ -1,0 +1,12 @@
+{
+  "id": "t-0015",
+  "fishId": "fish-0001",
+  "round": 1,
+  "title": "第一轮续跑：同步执行并完成交付",
+  "prompt": "# 续跑任务：完成第一轮交付（同步执行，禁止后台）\n\n你上一轮把训练放到后台进程里跑，agent 回合结束后后台进程被回收，导致 `/workspace/submission.csv` 缺失、验收失败。本次必须**同步前台执行**。\n\n## 硬性要求\n1. **禁止**使用 `&`、`nohup`、`setsid`、`disown`、后台 subshell 等方式跑训练；所有训练脚本必须前台阻塞直到结束（`python3 train.py` 直接跑完）。\n2. 单次命令如果可能超过 10 分钟，用**更小的任务分解**（比如先跑 2 折验证流程，再跑全 5 折），但每次都必须前台等到结束。\n3. 结束前必须自检：`python3 /seed/*/check_submission.py` 输出 `\"passed\": true`，否则继续修到通过为止。\n\n## 现状\n`/workspace/artifacts/` 里已有部分产物（`lgbm_full_submission.csv`、`lgbm_full_oof.csv`、`lgbm_*_fold*.txt` 等），可以复用，但不要假设它们完整或正确。\n\n## 必须交付（路径完全一致）\n1. `/workspace/submission.csv` —— `building_id,damage_grade`，86,868 行，整数 1/2/3\n2. `/workspace/oof_predictions.csv` —— `building_id,damage_grade`，260,601 行，真实 5 折 OOF\n3. 可复现代码（数据加载→特征→CV→OOF→提交，一条命令可复跑）\n4. `/workspace/REPORT.md` —— 思路、特征、模型对比、错误分析、CV 分数\n5. `/workspace/.fishgroup/summary.md` —— 本轮做了什么/结果/失败尝试/下一步\n6. `/workspace/.fishgroup/metrics.json` —— 至少 `{\"cv_f1\": <数值>}`，与 OOF 实算一致\n\n## 交叉验证口径\nStratifiedKFold 5 折，`shuffle=True`，固定 `random_state`；`cv_f1` 必须是该 5 折 OOF 的 micro-F1。\n\n## 效率建议\n- 已有 LightGBM 结果（约 0.75）可直接作为基线，先确保 OOF/submission 正确落盘并通过验收，再考虑融合或加模型。\n- 优先保证\"可交付\"，不要为了 0.001 的分数无限迭代。\n- 用 git 提交至少一次，说明改动与 CV 分数。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 3600,
+  "planId": "",
+  "createdAt": "2026-11-18T18:06:16.835Z"
+}

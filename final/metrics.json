@@ -1,0 +1,13 @@
+{
+  "cv_f1": 0.7568351617990722,
+  "cv_logloss": 0.5451749937004946,
+  "decision": "use_blend",
+  "method": "hill",
+  "label_dist_gap": 0.0735,
+  "nested": {
+    "hill": 0.7568351617990722,
+    "lr": 0.7559871220755101,
+    "lgbm": 0.7565396909451614
+  },
+  "base_best_single": 0.75539
+}

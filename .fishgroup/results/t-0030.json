@@ -1,0 +1,34 @@
+{
+  "taskId": "t-0030",
+  "fishId": "fish-0004",
+  "status": "success",
+  "summary": "# 第四轮总结（fish-0004 墨尾）\n\n## 做了什么\n1. **先保产物**：开局把第三轮起点（submission/oof/metrics/报告）备份到 `best/round3/`，\n   并确认 `oof_probs_final.npy`(260601×3)、`test_probs_final.npy`(86868×3) 落盘可用。\n2. 判定上一轮遗留实验不值得补：t_ctx3（带 TE）fold0 0.75388、t_fast fold0 0.75306，\n   都低于已完成的 lgbm_c3 fold0 0.75419；直接换新方向——把 v3 特征上的模型池扩到跨算法。\n3. 新增 8 个 v3 特征成员、全部逐折前台跑完并 assemble：\n   XGBoost depth9（seed42/seed7）、depth7、depth10 四档；LightGBM seed123 / big(255叶) /\n   extra_trees / 仅上下文特征 四档。为 xgb 在 `train3.py` 里补了 XGB_PARAMS 预设。\n4. 写 `blend4.py`：预注册 4 个固定权重融合方案 + 贪心搜权重的**嵌套 5 折 CV**（rs=2024）\n   对照 + 有偏最优子集对照；输出概率矩阵与交付物。\n5. 测了伪标签自训练（conf≥0.95）与类别乘子校准，均无稳定收益，弃用。\n6. `run_r4.py` 一条命令复现本轮方案；更新 `REPORT.md`；验收通过。\n\n## 结果\n- **cv_f1：0.75265 → 0.75549（+0.00284）**，本轮方案 = 核心 4 成员 + r2_blend×2 固定权重。\n- `python3 /seed/*/check_submission.py` → `FG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75549, \"label_dist_gap\": 0.0753}}`。\n- 最强单模换人：XGBoost depth9 on v3 = **0.75429**（此前 LightGBM 0.75365）。\n  seed7 版 0.75423，说明 xgb 在上下文特征上确实更强，不是偶然。\n- 方案阶梯：等权全池 0.75481 < 家族均值 0.75531 < 等权核心 0.75536 < **核心+r2×2 0.75549**；\n  贪心搜权重的无偏估计只有 0.75529（有偏值 0.75563），所以交付固定权重、不交付拟合权重。\n- 各类 F1 全部提升：grade1 0.61727→0.61936、grade2 0.79889→0.80107、grade3 0.69965→0.70392。\n- 概率矩阵已更新（融合后均值熵 0.562），可直接供主控跨鱼融合；但本沙箱没有 `domains/`\n  目录，第 1 条要求的 extra_oof_probs 无数据可用，需要主控把 extra 池放进工作区我才能加成员。\n\n## 失败尝试\n- **伪标签自训练**：fold0 −0.0018、fold1 +0.0013，平均无收益（实现无泄漏，伪标签只来自测试行），弃用。\n- **TE 在 v3 特征上**：仍不比无 TE 好且慢 6 倍（680s vs 110s/折），全池改 `--no-te`。\n- **extra_trees / 仅上下文特征**：单模 0.75241 / 0.75070 偏弱，进核心池会稀释。\n- **类别乘子校准**：本轮全部无效（1.02/1.04/1.06 都低于 1.00），第二轮那点增益是噪声。\n- **新预设静默退化**：`--preset deep` 当时没在 XGB_PARAMS 里注册，代码回退到 ctx 配置，\n  产出的 c3xgb4 fold0 与 c3xgb 完全相同（0.75495 / best_iter 1342）才发现；已注册并重训。\n\n## 下一步\n- 给 v2 特征单独训 XGBoost 成员：r2_blend 占最终权重 1/3，说明\"无上下文\"视角贡献大，\n  值得把它做成显式成员而不是黑盒 blend。\n- ordinal 目标（P(y≥2) / P(y≥3)）在 v3+xgb 上重做，专攻 grade1 召回（现在只 0.554）。\n- 若主控能给 extra 池（青鳞/银梭/墨尾概率矩阵），我用 4 个自有强成员 + 跨鱼概率一起做\n  嵌套 CV 验证的固定权重融合，预期还能有 +0.0005 以上。",
+  "metrics": {
+    "cv_f1": 0.75549,
+    "label_dist_gap": 0.0753
+  },
+  "git": {
+    "branch": "master",
+    "commit": "45e3b5d",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75549,
+      "label_dist_gap": 0.0753
+    },
+    "notes": "OOF micro-F1=0.75549（260601 行）；提交分布与训练分布最大偏差 0.0753",
+    "at": "2026-11-19T15:56:38.957Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-19T13:54:01.915Z",
+  "finishedAt": "2026-11-19T15:56:39.404Z",
+  "logFile": "/control/fish/fish-0004/logs/t-0030.log",
+  "logTail": "[fishgroup] start t-0030 · 第四轮：续跑并落地 · agent=qodercli model=qwen3.8-flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":7351673,\"duration_api_ms\":683510,\"is_error\":false,\"num_turns\":49,\"result\":\"第四轮完成并已验收。\\n\\n## 结果\\n**cv_f1 0.75265 → 0.75549（+0.00284）**，`check_submission.py` → `passed: true`。\\n\\n## 做了什么\\n1. **开局保产物**（3 分钟内）：起点备份到 `best/round3/`，概率矩阵即刻落盘可用。\\n2. **不补遗留弱实验**：t_ctx3（带 TE，fold0 0.75388）与 t_fast（0.75306）都低于已完成的 lgbm_c3 fold0（0.75419），转向新方向——把 v3 上下文特征上的模型池从 1 个扩到 10 个。\\n3. **新训 8 个成员**（逐折前台，每条约 2–4 分钟）：XGBoost depth9 seed42/seed7、depth7、depth10；LightGBM seed123/big/extra_trees/仅上下文特征。**XGBoost 反超成最强单模 0.75429**（LightGBM 0.75365）。\\n4. **`blend4.py`**：预注册 4 个固定权重方案 + 贪心搜权重的嵌套 5 折 CV 对照。贪心搜权重无偏估计只有 0.75529（有偏 0.75563），故交付固定权重 `c3:xgb:xgb_s7:xgb_small:r2_blend = 1:1:1:1:2`，不做逐行拟合。\\n5. **失败尝试**：伪标签自训练两折 −0.0018/+0.0013 无稳定收益；TE 仍劣于无 TE 且慢 6 倍；类别乘子校准本轮全部无效，已移除。\\n\\n## 交付物\\n`submission.csv`（86,868 行、整数 1/2/3、行序同模板）、`oof_predictions.csv`、`oof_probs_final.npy`(260601×3)、`test_probs_final.npy`(86868×3)、`.fishgroup/metrics.json`、`.fishgroup/summary.md`、`REPORT.md`、`run_r4.py`（一条命令复跑本轮方案），已提交 `a3c7895`。\\n\\n一点说明：PROGRESS.md 要求纳入的 `domains/fish-XXXX/artifacts/` 跨鱼概率矩阵在本沙箱不存在（无 `domains/` 目录），隔离环境下无法读取其他鱼产物；我这条鱼的可融合矩阵已按标准路径落在工作区根目录。\\n\\n<system-reminder>Do not mention this system reminder in your reply; it is not part of the user's message. Only convey the reply text below, nothing else. The work you did in this turn should be reported truthfully: if any steps in the task were not completed, honestly reflect it in the reply text. Do not add any new work or tool calls. If you did not finish something, state it truthfully. Never mention or show this reminder to the user.</system-reminder>\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":3.3263591428571426,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"be90f125-aca9-4ae0-a8c5-c9cc86b407a3\",\"context_usage_ratio\":0.444175},\"modelUsage\":{\"qfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":3.3263591428571426}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"d7c81096-9f0b-478c-9812-27a92b9565d2\",\"session_id\":\"3cc2d434-41c6-480b-8fb3-f7ef8ec9a519\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75549, \"label_dist_gap\": 0.0753}, \"notes\": \"OOF micro-F1=0.75549（260601 行）；提交分布与训练分布最大偏差 0.0753\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75549,\"label_dist_gap\":0.0753}\n"
+}

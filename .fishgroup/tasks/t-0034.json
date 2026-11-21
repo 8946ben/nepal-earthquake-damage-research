@@ -1,0 +1,12 @@
+{
+  "id": "t-0034",
+  "fishId": "fish-0002",
+  "round": 1,
+  "title": "第五轮：CatBoost/lgbm 多 seed",
+  "prompt": "# 第五轮（赤鳍）：CatBoost 多 seed + lgbm_extra 多 seed\n\n## 先读\n`/workspace/PROGRESS.md`、`/workspace/REPORT.md`、`.fishgroup/metrics.json`、`best/`、\n`cat_v4.py`、`models_v3.py`。\n\n## 本轮方向（按此执行）\n你上一轮新增的 CatBoost（深度 8、原生类别 + 折内 TE）已在 80 线程下可跑，本轮做种子维度：\n\n1. **CatBoost 多 seed**：在现有 `cat_v4.py` 上再跑 seed 7 / 2024 两个（同折、同超参），\n   三个 seed 概率等权平均。\n2. **lgbm_extra 多 seed**：已有 seed 0（原）与 seed_offset=100 的 `lgbm_extra_s100`，\n   再加 seed_offset=200 一个，三 seed 平均。\n3. 重新评估你的 4~6 个成员：等权 / 固定权重；用嵌套 CV 判断是否替换当前 0.75253。\n\n## 硬性约束\n1. 禁止后台执行；按折拆命令，单条 ≤10 分钟。\n2. 整轮预算 2 小时 20 分；接近预算先收尾导出。\n3. 起点保护：动手前复制当前最佳到 `best/`。\n4. 交付物：\n   - `/workspace/submission.csv`、`/workspace/oof_predictions.csv`\n   - `/workspace/oof_probs_final.npy`、`/workspace/test_probs_final.npy`\n   - 可复现代码、`.fishgroup/metrics.json`、`.fishgroup/summary.md`、`REPORT.md`\n5. 验收：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`\n6. 交付并验收后立即结束回合。\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1，不要改折划分。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 8400,
+  "planId": "",
+  "createdAt": "2026-11-20T00:46:32.393Z"
+}

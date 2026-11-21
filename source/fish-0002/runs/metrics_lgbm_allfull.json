@@ -1,0 +1,41 @@
+{
+  "cv_f1": 0.751616,
+  "fold_accuracies": [
+    0.751098,
+    0.752034,
+    0.751899,
+    0.753358,
+    0.749693
+  ],
+  "best_iters": [
+    614,
+    544,
+    588,
+    476,
+    501
+  ],
+  "model": "lgbm2",
+  "config": {
+    "model": "lgbm2",
+    "tag": "lgbm_allfull",
+    "threads": 32,
+    "seed_offset": 0,
+    "lr": 0.04,
+    "depth": 9,
+    "iterations": 3000,
+    "l2": 5.0,
+    "n_est": 2500,
+    "max_depth": 8,
+    "num_leaves": 127,
+    "min_child": 25,
+    "subsample": 0.8,
+    "colsample": 0.8,
+    "reg_lambda": 2.0,
+    "reg_alpha": 0.0,
+    "early_stop": 60,
+    "te_cols": "all",
+    "te_alpha": 25.0,
+    "te_full": true
+  },
+  "runtime_sec": 1579.5
+}

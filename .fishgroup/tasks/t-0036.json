@@ -1,0 +1,12 @@
+{
+  "id": "t-0036",
+  "fishId": "fish-0003",
+  "round": 1,
+  "title": "第六轮：模型族多样性",
+  "prompt": "# 第六轮（银梭）：模型族多样性，不再加同分布特征\n\n## 先读\n`/workspace/REPORT.md`、`.fishgroup/metrics.json`、`best/`、`train2.py`、`train3.py`、`frags/`。\n\n## 背景\nv3（201 列）九模型等权 = 0.75669，v4 邻域特征已证明无增益（geo3 组内样本仅约 28，\n聚合统计噪声 > 信号）。本轮**停止加特征**，改做模型族与训练过程多样性。\n\n## 方向（按优先级）\n1. **LightGBM 结构变体**（环境可能只有 LightGBM，先确认可用库）：\n   - `boosting_type=dart`（青鳞验证过单模 0.7547，且与其他模型相关性低）\n   - `boosting_type=goss`\n   - `linear_tree=True`\n   - 不同 `max_bin`（63 / 511）、`min_data_in_leaf`（20 / 200）\n   每个配置只跑 5 折，等权并入现有 v3 九模型池，看 nested CV 是否提升。\n2. **目标函数变体**：`multiclassova` 已试，可再试类别加权（类 1 权重 2）的 multiclass。\n3. **训练过程多样性**：同配置 3 seed 平均（你已有 v3 九模型，选其中最强的 2~3 个做 3 seed bag）。\n4. 如果 sklearn 可用，补 `HistGradientBoosting`（原生类别）作为异族成员。\n\n## 交付与判定\n- 只有 nested CV（外层 5 折）提升才替换交付；提升 <0.0002 视为噪声，保留 0.75669。\n- 必须导出最终方案的 `oof_probs_final.npy` / `test_probs_final.npy`。\n\n## 硬性约束\n1. 禁止后台执行；按折拆命令，单条 ≤10 分钟。\n2. 整轮预算 2 小时 20 分；接近预算先收尾导出。\n3. 起点保护：动手前复制当前最佳到 `best/`。\n4. 交付物：`submission.csv`、`oof_predictions.csv`、`.fishgroup/metrics.json`、\n   `.fishgroup/summary.md`、`REPORT.md`。\n5. 验收：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`。\n6. 交付并验收后立即结束回合。\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1，不要改折划分。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 8400,
+  "planId": "",
+  "createdAt": "2026-11-20T02:16:02.765Z"
+}

@@ -1,0 +1,41 @@
+{
+  "taskId": "t-0022",
+  "fishId": "fish-0001",
+  "status": "success",
+  "summary": "# fish-0001「青鳞」第二轮续跑总结\n\n## 做了什么\n\n1. **状态核查**：检查 `artifacts/` 与 `train_r2_models.py`，确认 R2 三模型（LGB_Deep319 /\n   XGB_Hist_D9 / CatBoost_D7）的 5 折 OOF 与测试概率**全部已落盘且无零行**\n   （逐折验证 0 个 zero rows；单模型 CV：0.75499 / 0.75490 / 0.75405）。\n   主 agent 信息中\"Fold 4 后中断\"已过时——Fold 5 已于 00:34 保存完成，无需补跑。\n2. **自有融合评估**：R1(0.75539) 与 R2 按权重网格融合，最优 R1×0.45+R2×0.55 → **0.75589**。\n3. **跨鱼融合复核**：`blend/out/` 已有嵌套 CV hill-climb 结果 0.75684（合法、无泄漏）；\n   追加实验 `blend/blend_all.py`（全部 26 个模型池、40 轮 hill-climb、同一嵌套协议）得\n   0.75683，未超过原 9 模型池方案，故**保留原 hill 融合**。\n4. **最终交付**：`blend/out/{submission,oof_predictions}.csv` 提升为 `/workspace` 根交付，\n   重算最终指标，写 REPORT.md、metrics.json，运行 check_submission.py 通过，git 提交。\n\n## 结果\n\n- **最终 cv_f1 = 0.75684**（嵌套 CV，micro-F1；logloss 0.54517；macro-F1 0.71079）\n  vs 第一轮 0.75539（+0.00145）、自有 R1+R2 融合 0.75589（+0.00095）。\n- 每类 F1：1=0.62508，2=0.80192，3=0.70538。\n- submission.csv 86,868 行、building_id 顺序与模板一致、整数 1/2/3；\n  oof_predictions.csv 260,601 行真实 5 折 OOF。\n\n## 失败/放弃的尝试\n\n- 全模型池（26 个）hill-climb：0.75683 < 0.75684，弃用。\n- LGBM stacking（0.75654）、LR stacking（0.75599）：均低于 hill-climb，弃用。\n- 第二轮单个新模型均未超过 R1 最佳单模（XGB d8 0.75457），说明单一架构已到平台期，\n  增益主要来自融合多样性。\n\n## 下一步建议\n\n- 类 1/类 2 边界（4.2 万误分样本）是最大空间：可尝试对类 1 定制采样或代价敏感损失。\n- 更细的 geo3×age TE、建筑朝向/布局外部数据（本轮无外部数据可用）。\n- 多随机种子 bagging 摊平方差（算力允许时）。",
+  "metrics": {
+    "cv_f1": 0.75684,
+    "cv_macro_f1": 0.71079,
+    "cv_logloss": 0.54517,
+    "class_1_f1": 0.62508,
+    "class_2_f1": 0.80192,
+    "class_3_f1": 0.70538,
+    "r1_best_cv_f1": 0.75539,
+    "r2_own_fusion_cv_f1": 0.75589,
+    "label_dist_gap": 0.0735
+  },
+  "git": {
+    "branch": "master",
+    "commit": "ff700f3",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75684,
+      "label_dist_gap": 0.0735
+    },
+    "notes": "OOF micro-F1=0.75684（260601 行）；提交分布与训练分布最大偏差 0.0735",
+    "at": "2026-11-19T08:57:04.842Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-19T08:51:10.568Z",
+  "finishedAt": "2026-11-19T08:57:04.855Z",
+  "logFile": "/control/fish/fish-0001/logs/t-0022.log",
+  "logTail": "\"\n{\n \"cv_f1\": 0.75684,\n \"cv_macro_f1\": 0.71079,\n \"cv_logloss\": 0.54517,\n \"class_1_f1\": 0.62508,\n \"class_2_f1\": 0.80192,\n \"class_3_f1\": 0.70538,\n \"r1_best_cv_f1\": 0.75539,\n \"r2_own_fusion_cv_f1\": 0.75589,\n \"confusion_matrix\": [\n  [\n   14143,\n   10648,\n   333\n  ],\n  [\n   5431,\n   126477,\n   16351\n  ],\n  [\n   554,\n   30052,\n   56612\n  ]\n ],\n \"method\": \"hill_climb_blend\",\n \"nested_cv\": {\n  \"hill\": 0.75684,\n  \"lr_stack\": 0.75599,\n  \"lgbm_stack\": 0.75654\n },\n \"decision\": \"use_blend (beats R1 best 0.75539 and own R1+R2 fusion 0.75589)\"\n}\n[stderr] > build · glm-5.3\n现在是技术报告：\n[stderr] \u001b[0m← \u001b[0mWrite REPORT.md\nCreated file successfully: REPORT.md\n[stderr] > build · glm-5.3\n[stderr] \u001b[0m← \u001b[0mWrite .fishgroup/summary.md\nCreated file successfully: .fishgroup/summary.md\n[stderr] > build · glm-5.3\n现在执行强制性检查：\n[stderr] \u001b[0m$ \u001b[0mcd /workspace && python3 /seed/d1b10867-nepal-earthquake-damage-agent-task/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75684, \"label_dist_gap\": 0.0735}, \"notes\": \"OOF micro-F1=0.75684（260601 行）；提交分布与训练分布最大偏差 0.0735\"}\n[stderr] > build · glm-5.3\n检查通过。最后一步 — `git commit`：\n[stderr] \u001b[0m$ \u001b[0mcd /workspace && cat .gitignore && git add -A && git status --short | head -15\n.fishgroup/\n__pycache__/\n*.pyc\n.ipynb_checkpoints/\n.DS_Store\nnode_modules/\n.venv/\nvenv/\nsecrets/\n*.key\n*.pem\n.env\nagent.env\nartifacts/*.npy\nA  REPORT.md\nA  blend/blend.py\nA  blend/blend_all.py\nA  blend/export_variants.py\nA  blend/in/f1_oof_cb_d7.npy\nA  blend/in/f1_oof_lgb1.npy\nA  blend/in/f1_oof_lgb2.npy\nA  blend/in/f1_oof_lgb_deep.npy\nA  blend/in/f1_oof_ord.npy\nA  blend/in/f1_oof_xgb.npy\nA  blend/in/f1_oof_xgb_d9.npy\nA  blend/in/f1_test_cb_d7.npy\nA  blend/in/f1_test_lgb1.npy\nA  blend/in/f1_test_lgb2.npy\nA  blend/in/f1_test_lgb_deep.npy\n[stderr] > build · glm-5.3\n[stderr] \u001b[0m$ \u001b[0mcd /workspace && git commit -q -m \"fish: 第二轮续跑：R2 三模型融合交付 cv_f1=0.75684\" && git log --oneline | head -3 && ls -la submission.csv oof_predictions.csv REPORT.md .fishgroup/summary.md .fishgroup/metrics.json\nff700f3 fish: 第二轮续跑：R2 三模型融合交付 cv_f1=0.75684\n583b91b fish: 第二轮：独立迭代冲击更高 CV F1\n00fa1cd fish: 第一轮续跑：同步执行并完成交付\n-rw-r--r-- 1 1017 1017     593 Nov 19 08:55 .fishgroup/metrics.json\n-rw-r--r-- 1 1017 1017    2084 Nov 19 08:56 .fishgroup/summary.md\n-rw-r--r-- 1 1017 1017    4267 Nov 19 08:56 REPORT.md\n-rw-r--r-- 1 1017 1017 2330792 Nov 19 08:55 oof_predictions.csv\n-rw-r--r-- 1 1017 1017  777012 Nov 19 08:55 submission.csv\n[stderr] > build · glm-5.3\n第二轮续跑完成，验收通过。总结如下：\n\n## 核查结论（先做的事）\n\n- **R2 训练实际已全部完成**：`artifacts/` 中 LGB_Deep319 / XGB_Hist_D9 / CatBoost_D7 的 5 折 OOF 与测试概率逐折验证零缺失（单模型 CV：0.75499 / 0.75490 / 0.75405），主 agent 提示的\"Fold 4 后中断\"已过时（Fold 5 已于 00:34 落盘），**无需补跑**，未浪费算力重复训练。\n- 中断实际发生在融合阶段；`blend/out/` 已有嵌套 CV hill-climb 结果。\n\n## 本轮新工作\n\n1. 评估自有 R1+R2 融合：最优 R1×0.45 + R2×0.55 → **0.75589**（已超 0.75539）\n2. 追加实验 `blend/blend_all.py`（全 26 模型池 hill-climb，同一嵌套协议）→ 0.75683，未超过原 9 模型池的 0.75684，弃用\n3. 将最优 hill-climb 融合产物提升为最终交付，重算指标、撰写报告、提交 git\n\n## 最终交付\n\n| 项 | 值 |\n|---|---|\n| **cv_f1（micro-F1）** | **0.75684**（vs 第一轮 0.75539，+0.00145） |\n| cv_logloss / macro-F1 | 0.54517 / 0.71079 |\n| 每类 F1 | 1=0.6251，2=0.8019，3=0.7054 |\n| submission.csv | 86,868 行，顺序与模板一致，整数 1/2/3 |\n| oof_predictions.csv | 260,601 行，真实 5 折 OOF（无泄漏嵌套协议） |\n\n- `check_submission.py` → `{\"passed\": true}` ✅\n- 已提交 git（`ff700f3`）；REPORT.md、`.fishgroup/summary.md`、`.fishgroup/metrics.json` 齐备\n- 无回退（新方案优于 0.75539，`best/` 备份保留未动）；全程前台命令、未读取他鱼工作区\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75684, \"label_dist_gap\": 0.0735}, \"notes\": \"OOF micro-F1=0.75684（260601 行）；提交分布与训练分布最大偏差 0.0735\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75684,\"label_dist_gap\":0.0735}\n"
+}

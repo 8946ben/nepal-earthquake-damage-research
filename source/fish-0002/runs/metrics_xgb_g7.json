@@ -1,0 +1,41 @@
+{
+  "cv_f1": 0.750024,
+  "fold_accuracies": [
+    0.749564,
+    0.751228,
+    0.750422,
+    0.751477,
+    0.747429
+  ],
+  "best_iters": [
+    695,
+    699,
+    697,
+    699,
+    685
+  ],
+  "model": "xgb",
+  "config": {
+    "model": "xgb",
+    "tag": "xgb_g7",
+    "threads": 40,
+    "seed_offset": 0,
+    "lr": 0.06,
+    "depth": 9,
+    "iterations": 3000,
+    "l2": 5.0,
+    "n_est": 700,
+    "max_depth": 7,
+    "num_leaves": 63,
+    "min_child": 15,
+    "subsample": 0.85,
+    "colsample": 0.85,
+    "reg_lambda": 5.0,
+    "reg_alpha": 0.0,
+    "early_stop": 40,
+    "te_cols": "geo",
+    "te_alpha": 25.0,
+    "te_full": false
+  },
+  "runtime_sec": 307.2
+}

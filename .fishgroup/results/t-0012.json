@@ -1,0 +1,37 @@
+{
+  "taskId": "t-0012",
+  "fishId": "fish-0002",
+  "status": "failed",
+  "summary": "执行失败：agent 执行超时",
+  "metrics": {
+    "cv_f1": 0.75105,
+    "cv_accuracy": 0.751049,
+    "target_encoding": 1,
+    "runtime_sec": 450,
+    "label_dist_gap": 0.0747
+  },
+  "git": {
+    "branch": "master",
+    "commit": "de57c18",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75105,
+      "label_dist_gap": 0.0747
+    },
+    "notes": "OOF micro-F1=0.75105（260601 行）；提交分布与训练分布最大偏差 0.0747",
+    "at": "2026-11-18T18:05:44.745Z"
+  },
+  "agentExitCode": 143,
+  "agentTimedOut": true,
+  "error": "agent 执行超时",
+  "startedAt": "2026-11-18T17:05:42.204Z",
+  "finishedAt": "2026-11-18T18:05:45.278Z",
+  "logFile": "/control/fish/fish-0002/logs/t-0012.log",
+  "logTail": "--- train.py\n+++ train.py\n@@ -211,9 +211,11 @@\n             xt, xv, xte_fold = add_target_encoding(\n                 xt, yt, xv, X_te_raw.copy(), te_cols, args.te_alpha, args.te_full)\n         else:\n             xte_fold = X_te_raw.copy()\n-        xt, xv, xte_fold = xt[feat_cols], xv[feat_cols], xte_fold[feat_cols]\n+        xt = xt.drop(columns=[c for c in drop_cols if c in xt.columns])\n+        xv = xv.drop(columns=[c for c in drop_cols if c in xv.columns])\n+        xte_fold = xte_fold.drop(columns=[c for c in drop_cols if c in xte_fold.columns])\n \n         model = lgb.LGBMClassifier(**make_params(args, OUTER_SEED + fold))\n         model.fit(xt, yt, eval_set=[(xv, yv)], eval_metric=\"multi_logloss\",\n                   callbacks=[lgb.early_stopping(args.early_stop, verbose=False)],\n[stderr] > build · hy4-flash-free\n[stderr] \u001b[0m$ \u001b[0mcd /workspace && python3 train.py --te-full --tag lgbm_v2 > logs_v2.txt 2>&1; echo \"EXIT=$?\"; grep -E \"fold [0-9]|OOF|per-class|runtime|\\[\\[| \\[[0-9]\" logs_v2.txt | tail -20\nEXIT=0\nfold 1: acc=0.74922 best_iter=838 elapsed=100s\nfold 2: acc=0.75219 best_iter=653 elapsed=182s\nfold 3: acc=0.75159 best_iter=691 elapsed=269s\nfold 4: acc=0.75290 best_iter=819 elapsed=362s\nfold 5: acc=0.74935 best_iter=705 elapsed=449s\nOOF micro-F1 = 0.751049  (accuracy = 0.751049)\nper-class F1: {1: np.float64(0.6144), 2: np.float64(0.7974), 3: np.float64(0.6984)}\n [[ 13837  10917    370]\nwrote submission.csv (86868), oof_predictions.csv (260601); runtime 450.0s\n[stderr] > build · hy4-flash-free\nBasic TE gave the best result so far. Let me add configuration flags for faster parallel experiments and threshold calibration.\n[stderr] \u001b[0m← \u001b[0mEdit train.py\nIndex: train.py\n===================================================================\n--- train.py\n+++ train.py\n@@ -169,9 +169,13 @@\n \n def main():\n     ap = argparse.ArgumentParser()\n     ap.add_argument(\"--no-te\", action=\"store_true\")\n+    ap.add_argument(\"--te-set\", choices=[\"geo\", \"all\"], default=\"geo\",\n+                    help=\"geo: 4 geo keys only; all: also combos + low-card cats\")\n     ap.add_argument(\"--te-full\", action=\"store_true\", help=\"add P(grade=1), P(grade=2) stats\")\n+    ap.add_argument(\"--no-write\", action=\"store_true\",\n+                    help=\"only save probability matrices (for parallel experiments)\")\n     ap.add_argument(\"--te-alpha\", type=float, default=25.0)\n     ap.add_argument(\"--lr\", type=float, default=0.05)\n     ap.add_argument(\"--num-leaves\", type=int, default=63)\n     ap.add_argument(\"--min-child-samples\", type=int, default=40)\n[stderr] > build · hy4-flash-free\n[stderr] \u001b[0m← \u001b[0mEdit train.py\nIndex: train.py\n===================================================================\n--- train.py\n+++ train.py\n@@ -194,10 +194,11 @@\n     df, y, test_v, fmt = load_data()\n     eda_summary(df, y, test_v)\n     X_tr_raw, X_te_raw, cat_features, combo_keys = build_base_features(df, test_v)\n \n-    te_cols = ([\"geo_level_2_id\", \"geo_level_3_id\", \"geo_1_2\", \"geo_2_3\"] +\n-               combo_keys + LOW_CARD_CAT) if not args.no_te else []\n+    geo_te = [\"geo_level_2_id\", \"geo_level_3_id\", \"geo_1_2\", \"geo_2_3\"]\n+    te_cols = (geo_te + combo_keys + LOW_CARD_CAT if args.te_set == \"all\" else geo_te) \\\n+        if not args.no_te else []\n     print(\"TE cols (%d): %s\" % (len(te_cols), te_cols), flush=True)\n \n     drop_cols = combo_keys  # string keys never fed to the model\n \n[stderr] > build · hy4-flash-free\n[stderr] \u001b[0m← \u001b[0mEdit train.py\nIndex: train.py\n===================================================================\n--- train.py\n+++ train.py\n@@ -244,8 +244,12 @@\n     np.save(os.path.join(RUNS, f\"oof_proba_{args.tag}.npy\"), oof_proba)\n     np.save(os.path.join(RUNS, f\"test_proba_{args.tag}.npy\"),\n             test_proba_sum / OUTER_SPLITS)\n \n+    if args.no_write:\n+        print(f\"--no-write: skipped final outputs; runtime {time.time()-t0:.1f}s\")\n+        return\n+\n     pd.DataFrame({\"building_id\": df[\"building_id\"].values,\n                   \"damage_grade\": oof_pred.astype(int)}).to_csv(\n         os.path.join(OUT, \"oof_predictions.csv\"), index=False)\n     test_pred = test_proba_sum.argmax(axis=1) + 1\n[stderr] > build · hy4-flash-free\n[stderr] \u001b[0m← \u001b[0mEdit train.py\nIndex: train.py\n===================================================================\n--- train.py\n+++ train.py\n@@ -163,9 +163,10 @@\n                 num_leaves=args.num_leaves, min_child_samples=args.min_child_samples,\n                 colsample_bytree=args.colsample, subsample=args.subsample,\n                 subsample_freq=1, reg_lambda=args.reg_lambda,\n                 reg_alpha=args.reg_alpha, n_estimators=args.n_est,\n-                random_state=seed, n_jobs=-1, verbosity=-1, max_bin=255)\n+                random_state=seed, n_jobs=int(os.environ.get(\"FG_JOBS\", \"-1\")),\n+                verbosity=-1, max_bin=255)\n \n \n def main():\n     ap = argparse.ArgumentParser()\n[stderr] > build · hy4-flash-free\n[stderr] \u001b[0m$ \u001b[0mnproc && free -g | head -2\n80\n               total        used        free      shared  buff/cache   available\nMem:             503          67          38           2         430         436\n[stderr] > build · hy4-flash-free\n80 CPUs available. Let me run 4 LGBM configs in parallel.\n[stderr] \u001b[0m← \u001b[0mWrite run_experiments.sh\nCreated file successfully: run_experiments.sh\n[stderr] > build · hy4-flash-free\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75105, \"label_dist_gap\": 0.0747}, \"notes\": \"OOF micro-F1=0.75105（260601 行）；提交分布与训练分布最大偏差 0.0747\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75105,\"label_dist_gap\":0.0747}\n"
+}

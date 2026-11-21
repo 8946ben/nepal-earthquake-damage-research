@@ -1,0 +1,29 @@
+{
+  "cv_f1": 0.7571191208015319,
+  "cv_logloss": 0.544669628048251,
+  "scheme": "equal_weight_core6",
+  "members": [
+    "f1__hill9",
+    "f3__final9",
+    "f3__ff75_82",
+    "f4__blend4",
+    "f4__xgb",
+    "f2__final4"
+  ],
+  "per_class_f1": [
+    0.62467,
+    0.80207,
+    0.70623
+  ],
+  "test_dist": [
+    0.0768,
+    0.6416,
+    0.2816
+  ],
+  "train_dist": [
+    0.0964,
+    0.5689,
+    0.3347
+  ],
+  "label_dist_gap": 0.0727
+}

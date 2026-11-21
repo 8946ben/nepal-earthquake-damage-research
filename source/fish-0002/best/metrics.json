@@ -1,0 +1,30 @@
+{
+  "cv_f1": 0.751049,
+  "cv_accuracy": 0.751049,
+  "fold_accuracies": [
+    0.749218,
+    0.752187,
+    0.751592,
+    0.752897,
+    0.749348
+  ],
+  "per_class_f1": {
+    "1": 0.614363,
+    "2": 0.797378,
+    "3": 0.698397
+  },
+  "model": "LightGBM multiclass 5-fold",
+  "target_encoding": true,
+  "config": {
+    "te_alpha": 25.0,
+    "lr": 0.05,
+    "num_leaves": 63,
+    "min_child_samples": 40,
+    "colsample": 0.85,
+    "subsample": 0.85,
+    "reg_lambda": 1.0,
+    "reg_alpha": 0.0,
+    "n_est": 2000
+  },
+  "runtime_sec": 450.0
+}

@@ -1,0 +1,16 @@
+{
+  "taskId": "t-0007",
+  "fishId": "fish-0001",
+  "status": "failed",
+  "summary": "worker 异常：ENOENT: no such file or directory, open '/workspace/.fishgroup/PROMPT.md'",
+  "metrics": {},
+  "git": {
+    "branch": "master",
+    "commit": "6b83ab6",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": null,
+  "error": "ENOENT: no such file or directory, open '/workspace/.fishgroup/PROMPT.md'",
+  "finishedAt": "2026-11-18T17:03:29.665Z"
+}

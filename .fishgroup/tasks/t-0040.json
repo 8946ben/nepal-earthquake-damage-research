@@ -1,0 +1,12 @@
+{
+  "id": "t-0040",
+  "fishId": "fish-0004",
+  "round": 1,
+  "title": "第七轮：类 1 + 校准",
+  "prompt": "# 第七轮（墨尾）：类 1 定向 + 校准，向 0.756 进发\n\n## 先读\n`/workspace/REPORT.md`、`.fishgroup/metrics.json`、`best/`、`train3.py`、`blend5.py`。\n\n## 背景\n你第四轮用 v3 跨算法池到 0.75549，第五轮 CatBoost 与 XGB 多 seed 没有提升。\n青鳞用「类 1 样本权重 2.0 + 严格嵌套 p1×k 校准」把单鱼从 0.75684 推到 0.75710。\n\n## 方向\n1. **类 1 权重**：对最强成员 XGBoost depth9（c3xgb）与 CatBoost（c3cat）在类 1 权重\n   1.5 / 2.0 下重训 5 折（折内加权），替换对应成员。\n2. **p1×k 嵌套校准**：对最终固定权重融合结果做类 1 缩放，k 只在内层 4 折选，外层打分。\n3. **伪标签（可选，严格验证）**：conf≥0.95 的测试样本加入训练（折内），必须用嵌套 CV 与\n   无伪标签版本对比，提升 <0.0002 就放弃。\n4. 若都无提升，可自行探索其他方向，但避免重复「再加 seed」和「再加同分布特征」。\n\n## 判定\n- 只有嵌套 CV 提升 ≥0.0002 才替换交付；否则保留 0.75549。\n- 必须导出最终 `oof_probs_final.npy` / `test_probs_final.npy`。\n\n## 硬性约束\n1. 禁止后台执行；按折拆命令，单条 ≤10 分钟。\n2. 整轮预算 2 小时 20 分；接近预算先收尾导出。\n3. 起点保护：动手前复制交付四件套到 `best/`。\n4. 交付物：`submission.csv`、`oof_predictions.csv`、概率矩阵、`.fishgroup/metrics.json`、\n   `.fishgroup/summary.md`、`REPORT.md`。\n5. 验收：`python3 /seed/*/check_submission.py` 必须 `\"passed\": true`。\n6. 交付并验收后立即结束回合。\n\n## CV 口径\n`StratifiedKFold(5, shuffle=True, random_state=42)`，micro-F1，不要改折划分。\n",
+  "status": "queued",
+  "verify": "python3 /seed/*/check_submission.py",
+  "timeoutSec": 8400,
+  "planId": "",
+  "createdAt": "2026-11-20T06:14:54.531Z"
+}

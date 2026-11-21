@@ -1,0 +1,36 @@
+{
+  "cv_f1": 0.7515,
+  "cv_scheme": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+  "blend_weights": {
+    "lgbm_base": 0.4,
+    "lgbm_base_s123": 0.3,
+    "lgbm_full": 0.3
+  },
+  "single_model_cv_f1": {
+    "lgbm_base": 0.74842,
+    "lgbm_base_s123": 0.74843,
+    "lgbm_full": 0.74293
+  },
+  "per_class_f1": {
+    "1": 0.61021,
+    "2": 0.79773,
+    "3": 0.7001
+  },
+  "confusion_matrix": [
+    [
+      13619,
+      11114,
+      391
+    ],
+    [
+      5349,
+      125852,
+      17058
+    ],
+    [
+      545,
+      30302,
+      56371
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "taskId": "t-0032",
+  "fishId": "fish-0003",
+  "status": "success",
+  "summary": "# 第五轮总结（银梭 / fish-0003）\n\n## 一、本轮做了什么\n\n在 v3（201 列）+ geo 目标编码 + extra_trees 的最佳配置（`v3et_tegeo_ff75_82`，CV 0.75593）上，\n新增 38 列 **v4 邻域特征**（`train4.py:add_v4_features`，全部只用特征、不用标签，训练/测试一起统计）：\n\n1. **geo3 邻域图**\n   - 组内 KNN 平均距离：在标准化后的 (area, height, age) 空间，k=5 / 10（组内样本不足 k+1 时缺失）。\n   - 密度/面积代理：geo3 样本数对数、geo3 占所属 geo2 的样本比例、geo3 总面积代理 log(count×mean area)。\n   - 材料一致性：11 位上部结构掩码在 geo3 内精确组合的计数/占比、geo3 内不同掩码数；\n     (掩码, 基础类型) 组合的计数/占比/唯一数。\n2. **geo × 年代交叉**：geo3/geo2 × age 六分箱的格内样本数、area/height/quality 均值（geo3 另加中位数），\n   以及建筑相对格内均值的 area/height 偏差。\n3. **组内偏差**：area/height/age 相对 geo3、geo2 中位数的差值与比值（12 列）。\n\n折划分、目标编码、模型参数与 v3 完全一致（`StratifiedKFold(5, shuffle=True, random_state=42)`，\nextra_trees、ff=0.75、geo TE alpha=20、seed 82），只替换特征矩阵。\n\n## 二、结果（同折严格对比）\n\n| 方案 | 5 折 OOF micro-F1 | 逐折 F1 |\n|---|---|---|\n| v3 单模 `v3et_tegeo_ff75_82` | **0.75593** | .75584 / .75587 / .75639 / .75708 / .75445 |\n| v4 单模 `v4et_tegeo_82`（v3+38 列） | 0.75491 | .75568 / .75516 / .75493 / .75587 / .75288 |\n| v4 第 0 折 ff=0.63（等效采样列数） | 0.75509（fold0） | — |\n| v4 第 0 折 trim（去 KNN/近常数组合频次等） | 0.75563（fold0） | — |\n| v4 第 0 折 lite（只留单变量信号强的列） | 0.75507（fold0） | — |\n\n融合（等权，无权重拟合）：\n\n| 方案 | OOF | 逐折相对 v3_9 的变化 |\n|---|---|---|\n| v3 九模型等权（**当前交付**） | **0.75669** | — |\n| v3 九模型 + v4（10 模型） | 0.75665 | -0.00036 / +0.00050 / +0.00015 / -0.00042 / -0.00004 |\n| v3 最佳 + v4 | 0.75593 | — |\n| v3 最佳×3 + v4 | 0.75617 | — |\n\n**结论：v4 没有带来 nested/逐折一致的提升，交付保持 v3 九模型等权（0.75669）不变。**\n`submission.csv` / `oof_predictions.csv` / `oof_probs_final.npy` / `test_probs_final.npy` 均未改动，\n`check_submission.py` 通过（passed=true，label_dist_gap=0.0685）。\n\n## 三、失败尝试与原因分析\n\n1. **v4 全量五折系统性低 ~0.001**（5 折全负）：新特征与 v3 的 geo3 画像/材料占比高度相关，树在相同容量下被冗余列占据。\n2. **ff 稀释不是原因**：把 ff 从 0.75 调到 0.63（保持每次分裂候选列数 ≈151）后 fold0 0.75509，反而更差。\n3. **裁剪无改善**：去掉 KNN、近常数组合频次、重复计数列、小格中位数后 fold0 0.75563，与全量持平。\n4. **只留单变量信号强的列更差**（fold0 0.75507）：说明这些信号已被 v3 的 g3_ss_* 材料占比、\n   quality 均值、geo3 目标编码覆盖；单独强调反而挤掉了更好的特征。\n5. **单变量检查**（按分位看目标均值）：KNN 距离几乎平坦（1.22→1.20），\n   geo3 结构掩码占比 0.93→1.40、geo3×年龄格 quality 均值 1.33→0.80 有信号，但均与已有特征冗余。\n6. **融合也不增益**：v4 与该模型族的错误结构差异不足，10 模型等权比 9 模型低 0.00004~0.0004。\n\n## 四、下一步建议\n\n- 放弃在 geo3 粒度继续堆聚合统计（细胞样本 ~28，组合类特征近乎恒为 1，噪声 > 信号）。\n- 若继续，优先两条路：\n  1) **折安全的邻域标签特征**（geo3 内特征空间 KNN 的邻域类别均值，训练折内 LOO/内层 OOF，测试用整折训练标签），\n     这是唯一未被覆盖的信息类型，但需严格防泄漏；\n  2) **模型族多样性**（不同损失/正则/采样），而非再加同分布特征。\n- 已有的 v4 概率矩阵保留在 `oof_probs_v4et_tegeo_82.npy` / `tests_probs_v4et_tegeo_82.npy`，\n  可供跨鱼融合时作为弱多样性候选（本鱼内部等权无收益）。\n\n## 五、复现\n\n```bash\ncd /workspace\n# v4 五折（前台分块，单条 <10 分钟；已有 frags 缓存则秒完成）\npython3 train4.py --tag v4et_tegeo_82 --only-folds 0,1,2 --extra-trees --ff 0.75 --model-seed 82\npython3 train4.py --tag v4et_tegeo_82 --only-folds 3,4   --extra-trees --ff 0.75 --model-seed 82\npython3 train4.py --combine v4et_tegeo_82\n# 最终交付（v3 九模型等权，与第四轮一致）\npython3 blend3.py\npython3 /seed/*/check_submission.py\n```\n\n本轮日志：`logs/run_v4et_tegeo_82.json`；片段：`frags/v4et_tegeo_82_f*.npz`；\n消融片段：`frags/v4trim_82_f0.npz`、`frags/v4lite_82_f0.npz`、`frags/v4ff63_82_f0.npz`。",
+  "metrics": {
+    "round": 5,
+    "cv_f1": 0.75669,
+    "prev_best": 0.75531,
+    "label_dist_gap": 0.0685
+  },
+  "git": {
+    "branch": "master",
+    "commit": "827c2d5",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75669,
+      "label_dist_gap": 0.0685
+    },
+    "notes": "OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685",
+    "at": "2026-11-20T01:28:44.358Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-20T00:46:31.689Z",
+  "finishedAt": "2026-11-20T01:28:45.607Z",
+  "logFile": "/control/fish/fish-0003/logs/t-0032.log",
+  "logTail": "[fishgroup] start t-0032 · 第五轮：v4 geo3 邻域特征 · agent=qodercli model=DeepSeek-Flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":2525400,\"duration_api_ms\":203405,\"is_error\":false,\"num_turns\":32,\"result\":\"本轮完成，交付保持不变（v4 未通过提升门槛）。\\n\\n**做了什么**\\n- 新增 `train4.py`：在 v3（201 列）+ geo 目标编码 + extra_trees 上加入 38 列 v4 无标签特征——geo3 内标准化 (area,height,age) 空间 KNN 距离（k=5/10）、geo3 密度/总面积代理、11 位材料掩码及组合的组内计数/占比/唯一数、geo3/geo2 × age 六分箱交叉均值与偏差、area/height/age 相对 geo3/geo2 中位数的偏差与比值。\\n- 同折严格对比（`StratifiedKFold(5, shuffle=True, random_state=42)`，参数与 v3 最佳配置一致）。\\n\\n**结果**\\n| 方案 | OOF micro-F1 |\\n|---|---|\\n| v3 单模 `v3et_tegeo_ff75_82` | 0.75593 |\\n| v4 单模（五折） | 0.75491（5 折全负） |\\n| v3 九模型等权（交付） | **0.75669** |\\n| v3 九模型 + v4 等权 | 0.75665（逐折 2 胜 3 负） |\\n\\n第 0 折消融：ff=0.63 → 0.75509，裁剪 → 0.75563，只留强信号列 → 0.75507，均不如 v3（0.75584）。原因：新特征与 v3 的 geo3 材料占比/quality 聚合/目标编码高度冗余；geo3 平均仅约 28 栋，组合计数近乎常数，交叉格均值噪声大，KNN 距离信号平坦。\\n\\n**交付状态**\\n- 保持 v3 九模型等权作为最终方案，`submission.csv` / `oof_predictions.csv` / `oof_probs_final.npy` / `test_probs_final.npy` 未改动。\\n- 验收：`passed: true`，CV 0.75669，label_dist_gap 0.0685。\\n- v4 概率矩阵（`oof_probs_v4et_tegeo_82.npy` / `tests_probs_v4et_tegeo_82.npy`）保留供跨鱼融合作弱多样性候选。\\n- 文档：`.fishgroup/summary.md`、`.fishgroup/metrics.json`、`REPORT.md` 第 11 节、`PROGRESS.md` 均已更新；起点备份在 `best/`。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":2.842851087828572,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"4fc8861f-47dc-4474-a735-7b95bba272a9\",\"context_usage_ratio\":0.42125},\"modelUsage\":{\"dfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":2.842851087828572}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"d1793375-a8c4-462a-937e-549f86576305\",\"session_id\":\"aa956ad8-cccc-406b-8886-34173c6ece88\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75669, \"label_dist_gap\": 0.0685}, \"notes\": \"OOF micro-F1=0.75669（260601 行）；提交分布与训练分布最大偏差 0.0685\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75669,\"label_dist_gap\":0.0685}\n"
+}

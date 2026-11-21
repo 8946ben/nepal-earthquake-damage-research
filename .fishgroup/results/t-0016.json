@@ -1,0 +1,37 @@
+{
+  "taskId": "t-0016",
+  "fishId": "fish-0003",
+  "status": "success",
+  "summary": "# fish-0003 第一轮（续跑）总结\n\n## 本轮做了什么\n\n1. 接手时 `artifacts/` 为空、`submission.csv` 缺失，仅有上一轮的 `train.py` 与零散日志；据此确认必须重新同步跑完整流程。\n2. 先用 2 折前台跑通流程（约 163s/折），确认 48 线程反而因竞争变慢，改为 12 线程。\n3. **同步前台**跑两次完整 5 折 LightGBM（`hood_cat23` 变体：地理频次 + 邻域画像 + 共现计数 + geo id 作 categorical）：\n   - lr=0.08：CV OOF micro-F1 = 0.75276，约 148s 完成；\n   - lr=0.04：CV OOF micro-F1 = 0.75288，约 216s 完成。\n4. 在 OOF 概率上搜索融合权重，最终 `0.65×lr0.04 + 0.35×lr0.08`，CV = **0.75334**。\n5. 落盘 `submission.csv`（86,868 行）、`oof_predictions.csv`（260,601 行），并通过 `/seed/*/check_submission.py` 独立验收（`passed: true`）。\n6. 补充 `run_all.sh`（一条命令复现）、`blend.py`、`REPORT.md`，日志写入 `logs/`。\n\n## 结果\n\n- 最终 CV micro-F1：**0.75334**（独立脚本从 OOF 重算一致）。\n- 提交类别分布：1=7.95%，2=63.69%，3=28.36%；与训练分布最大偏差 0.068。\n- 混淆矩阵显示主要错误：真实 1/3 类被误判为 2 类（分别占各自样本 41% / 34%），2 类 F1 最高（0.798）。\n\n## 失败/低效尝试\n\n- `LGB_THREADS=48`：单折 163s，远慢于 12 线程的 28–48s，CPU 竞争明显。\n- 目标编码（geo2/geo3，内层 5 折）单独使用仅 0.7506–0.7520，不如 categorical geo 特征。\n- 64/256 叶、ff=0.6、cat_smooth=50 等参数扰动均在 0.752–0.754，无稳定增益。\n- 上轮后台执行导致进程被回收、产物丢失，本轮全部改为前台阻塞执行。\n\n## 下一步\n\n- 尝试有序回归/阈值后处理修正 1/3↔2 的边界偏差。\n- 引入 CatBoost/XGBoost 做多模型融合，或对类别 1 做代价敏感加权。\n- 增加区域级空间统计特征（同 geo3 内结构组合的标签无关分布）。",
+  "metrics": {
+    "cv_f1": 0.75334,
+    "blend_w_lr04": 0.65,
+    "base_lr08": 0.75276,
+    "lr04": 0.75288,
+    "label_dist_gap": 0.068
+  },
+  "git": {
+    "branch": "master",
+    "commit": "bc7394d",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.75334,
+      "label_dist_gap": 0.068
+    },
+    "notes": "OOF micro-F1=0.75334（260601 行）；提交分布与训练分布最大偏差 0.0680",
+    "at": "2026-11-18T18:19:56.502Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-18T18:06:17.713Z",
+  "finishedAt": "2026-11-18T18:19:56.515Z",
+  "logFile": "/control/fish/fish-0003/logs/t-0016.log",
+  "logTail": "[fishgroup] start t-0016 · 第一轮续跑：同步执行并完成交付 · agent=qodercli model=DeepSeek-Flash\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":813664,\"duration_api_ms\":84506,\"is_error\":false,\"num_turns\":18,\"result\":\"本轮已同步前台完成并交付，验收通过。\\n\\n**结果**\\n- 最终 OOF micro-F1：**0.75334**（独立脚本重算一致，`passed: true`）\\n- 方案：LightGBM `hood_cat23`（地理频次 + 邻域画像 + 地理×结构共现 + geo2/geo3 类别特征），lr=0.08 与 lr=0.04 各跑完整 5 折，OOF 搜索权重融合（0.65/0.35）\\n- StratifiedKFold 5 折，`shuffle=True, random_state=42`\\n\\n**交付物**\\n- `submission.csv`（86,868 行，整数 1/2/3）\\n- `oof_predictions.csv`（260,601 行真实 5 折 OOF）\\n- `train.py` + `blend.py` + `run_all.sh`（一条命令复跑）\\n- `REPORT.md`（特征、模型对比、混淆矩阵与错误分析）\\n- `.fishgroup/summary.md`、`.fishgroup/metrics.json`\\n- Git 提交 `bc7394d`\\n\\n**关键发现**：主要错误是 1/3 类被判为 2 类（召回仅 0.57/0.65），单层建筑与部分区域错误率偏高；48 线程反而慢于 12 线程。所有训练均为前台阻塞执行，未使用后台方式。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":0.8108550169142859,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"4ae7b120-16ea-45bb-877a-c785788e14f5\",\"context_usage_ratio\":0.24567},\"modelUsage\":{\"dfmodel\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":0.8108550169142859}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"babcc886-533d-4a91-9564-7f2d1525080b\",\"session_id\":\"2a97ba24-d6f8-493d-adec-493cad479fd5\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.75334, \"label_dist_gap\": 0.068}, \"notes\": \"OOF micro-F1=0.75334（260601 行）；提交分布与训练分布最大偏差 0.0680\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.75334,\"label_dist_gap\":0.068}\n"
+}

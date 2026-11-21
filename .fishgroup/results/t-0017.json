@@ -1,0 +1,34 @@
+{
+  "taskId": "t-0017",
+  "fishId": "fish-0004",
+  "status": "success",
+  "summary": "# 第一轮续跑总结（fish-0004 墨尾）\n\n## 做了什么\n1. **全部前台同步执行**，无任何后台进程。先核验上一轮遗留的 `lgbm_full` 产物完整性\n   （5 折模型、OOF、概率、meta 齐全且内部一致），立即落盘为基线交付并通过验收（0.74293）。\n2. 前台重跑 `base` 配置（无目标编码，63 leaves / lr 0.08）全 5 折：**CV 0.74842**，\n   证实日志中 base 每折分数高于 full。\n3. 发现多种子融合需要折划分一致：给 `train.py` 增加 `--fold-seed`（模型种子与折种子解耦），\n   给 `blend.py` 增加折种子一致性校验；以 seed 123 + 折固定 42 重跑 base（0.74843）。\n4. 三模型概率融合（权重 OOF 网格搜索）：**0.4·base42 + 0.3·base123 + 0.3·full → CV 0.75150**。\n5. 运行错误分析（混淆矩阵 / 分地基 / 分地区 / 分楼层 / 分房龄）与特征重要性提取。\n6. 重写 `run_all.py` 为一条命令复现最终管线（3 训练 + 融合 + 分析 + 验收，约 7 分钟前台）；\n   撰写 `REPORT.md`；更新 `.fishgroup/metrics.json`。\n\n## 结果\n- **cv_f1 = 0.75150**（StratifiedKFold 5 折 shuffle random_state=42 的 OOF micro-F1，\n  由独立验收脚本实算复核一致）。\n- `python3 /seed/*/check_submission.py` → `FG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.7515, \"label_dist_gap\": 0.0743}}`。\n- 交付齐全：`submission.csv`（86,868 行整数 1/2/3）、`oof_predictions.csv`（260,601 行真实 OOF）、\n  `REPORT.md`、可复现代码、`artifacts/` 模型与概率、`logs/` 全部日志。\n- 单模型：base42 0.74842 / base123 0.74843 / full(折内TE) 0.74293。\n\n## 失败尝试\n- 上一轮后台训练被回收导致交付缺失（本轮根因修复：全前台）。\n- 折内目标编码的 full 配置单独使用掉分（TE 令 early-stopping 在 ~165 轮触发，欠拟合），\n  仅作为融合成员保留 0.3 权重。\n- 早期 TE 变体 lgbm_loo 严重欠拟合（best_iter≈10，F1≈0.66），弃用。\n- CatBoost fold0 仅 0.706，明显偏弱，中断放弃；XGBoost 未完成，不计入对比。\n- seed 123 首次运行时折划分随种子改变，OOF 不可与 seed42 直接融合——已用 `--fold-seed` 修复并重跑。\n\n## 下一步（如还有轮次）\n- 有序分类建模（累积链接 / 两个二分类器 P(y≥2), P(y≥3)）可能改善 grade1 召回（当前仅 0.542）。\n- 针对低准确率地区（geo1=27/8）与单层老旧建筑做局部特征或分组校准。\n- 阈值/先验校准修正提交分布偏移（grade2 过预测，gap 0.074）。\n- 更多种子 bagging 或轻量 XGBoost 成员，预期收益 ≤0.002，性价比低。",
+  "metrics": {
+    "cv_f1": 0.7515,
+    "label_dist_gap": 0.0743
+  },
+  "git": {
+    "branch": "master",
+    "commit": "3d82be4",
+    "dirty": false,
+    "dirtyFiles": 0
+  },
+  "verification": {
+    "command": "python3 /seed/*/check_submission.py",
+    "exitCode": 0,
+    "passed": true,
+    "metrics": {
+      "cv_f1": 0.7515,
+      "label_dist_gap": 0.0743
+    },
+    "notes": "OOF micro-F1=0.75150（260601 行）；提交分布与训练分布最大偏差 0.0743",
+    "at": "2026-11-18T17:29:03.808Z"
+  },
+  "agentExitCode": 0,
+  "agentTimedOut": false,
+  "error": "",
+  "startedAt": "2026-11-18T17:16:55.910Z",
+  "finishedAt": "2026-11-18T17:29:03.823Z",
+  "logFile": "/control/fish/fish-0004/logs/t-0015.log",
+  "logTail": "[fishgroup] start t-0015 · 第一轮续跑：同步执行并完成交付 · agent=qodercli model=qwen4-max\n{\"type\":\"result\",\"subtype\":\"success\",\"duration_ms\":722374,\"duration_api_ms\":230927,\"is_error\":false,\"num_turns\":25,\"result\":\"本轮任务完成，全部前台同步执行，验收通过。\\n\\n**结果**\\n- **CV micro-F1 = 0.75150**（StratifiedKFold 5 折，shuffle，random_state=42），独立验收脚本实算复核一致：`FG_RESULT {\\\"passed\\\": true, ...}`\\n- 模型：0.4·LightGBM base(s42, 0.74842) + 0.3·base(s123, 0.74843) + 0.3·full 折内目标编码(0.74293) 概率融合\\n\\n**交付物（均已落盘并 git 提交 `3d82be4`）**\\n- `/workspace/submission.csv`（86,868 行，整数 1/2/3）、`/workspace/oof_predictions.csv`（260,601 行真实 OOF）\\n- `run_all.py` 一条命令复现全管线（约 7 分钟前台）；`REPORT.md` 含思路、特征、模型对比、错误分析\\n- `.fishgroup/summary.md`、`.fishgroup/metrics.json`（cv_f1=0.7515）；`artifacts/` 模型与概率、`logs/` 全部训练日志\\n\\n**关键修正**：发现 base（无 TE）优于 full；给 `train.py` 加 `--fold-seed` 解耦模型种子与折种子，避免不同折划分的 OOF 错误融合，`blend.py` 增加一致性校验。错误分析显示 grade1 召回最低（0.542），重灾区 geo1=27/8 与单层老旧建筑是主要误差来源，已列入下一步建议。\",\"stop_reason\":\"end_turn\",\"total_cost_usd\":0,\"total_credits\":10.310592857142856,\"usage\":{\"input_tokens\":0,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":0,\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"inference_geo\":\"\",\"iterations\":[],\"speed\":\"standard\",\"request_id\":\"73563205-5268-4b8e-9069-863089421824\",\"context_usage_ratio\":0.24726},\"modelUsage\":{\"qmodel_latest\":{\"inputTokens\":0,\"outputTokens\":0,\"cacheReadInputTokens\":0,\"cacheCreationInputTokens\":0,\"webSearchRequests\":0,\"costUSD\":0,\"contextWindow\":0,\"maxOutputTokens\":0,\"credits\":10.310592857142856}},\"permission_denials\":[],\"fast_mode_state\":\"off\",\"uuid\":\"668e9a91-4bf9-4a0d-9cdd-52f6b18b2332\",\"session_id\":\"0a5fe6f7-8c41-49c6-8eef-2061e62c5862\"}\n\n[fishgroup] 运行验收命令：python3 /seed/*/check_submission.py\nFG_RESULT {\"passed\": true, \"metrics\": {\"cv_f1\": 0.7515, \"label_dist_gap\": 0.0743}, \"notes\": \"OOF micro-F1=0.75150（260601 行）；提交分布与训练分布最大偏差 0.0743\"}\n[fishgroup] 验收 exit=0 passed=true metrics={\"cv_f1\":0.7515,\"label_dist_gap\":0.0743}\n"
+}
