@@ -2,8 +2,8 @@
 
 ## 目标
 
-基于建筑物的位置与结构特征，预测 2015 年尼泊尔廓尔喀（Gorkha）地震中每栋建筑的受损等级。
-请**完全独立地**探索数据、设计特征、构建并评估模型，不要参考任何现成的该比赛解法、kernel 或 baseline 代码。
+基于建筑物的位置与结构特征，预测 2015 年尼泊尔廓尔喀（Gorkha）地震中每栋建筑的受损等级（https://www.drivendata.org/competitions/57/nepal-earthquake/page/134/）。
+请探索数据、设计特征、构建并评估模型。当前我们做到的最好成绩是5 折 OOF micro-F1 = 0.75723，希望我们有所突破。
 
 ## 数据（位于 `data/`）
 
@@ -48,12 +48,6 @@ f1_score(y_true, y_pred, average='micro')
 2. 交叉验证方法需自证合理，并报告本地 CV 分数
 3. 最终产出符合 `submission_format.csv` 格式的提交文件（damage_grade 必须为整数 1/2/3）
 4. 一份简短技术报告：思路、关键发现、特征工程、模型对比、错误分析
-
-## 约束
-
-- 允许使用 LightGBM / XGBoost / CatBoost、sklearn 等常规机器学习库
-- **不使用深度学习模型**（课程要求）
-- 允许使用常规 Python 数据科学库（pandas、numpy、scipy、sklearn 等）
 
 ## 交付位置（均在本工作目录内）
 

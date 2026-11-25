@@ -1,0 +1,48 @@
+﻿python : c:\Users\ben\Desktop\数据挖掘2026\大作业\myWork\analysis_core6r7\router_probe.py:102: Pandas4Warning: For backward co
+mpatibility, 'str' dtypes are included by select_dtypes when 'object' dtype is specified. This behavior is deprecated a
+nd will be removed in a future version. Explicitly pass 'str' to `include` to select them, or to `exclude` to remove th
+em and silence this warning.
+所在位置 行:15 字符: 1675
++ ... M = 'dumb'; python "c:\Users\ben\Desktop\数据挖掘2026\大作业\myWork\analysis ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (c:\Users\ben\De...e this warning.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+See https://pandas.pydata.org/docs/user_guide/migration-3-strings.html#string-migration-select-dtypes for details on ho
+w to write code that works with pandas 2 and 3.
+  for c in raw.select_dtypes(include=["object", "category"]).columns:
+core acc=0.75723  errors=63265
+
+按 oracle 可修复数排序（前 12）:
+  b__lgb_deep      Bacc=0.75499 switch= 5105 harm= 5690 union=0.77682 corr=0.9872
+  b__xgb           Bacc=0.75457 switch= 5105 harm= 5799 union=0.77682 corr=0.9868
+  b__xgb_d9        Bacc=0.75490 switch= 4943 harm= 5552 union=0.77620 corr=0.9879
+  f4__c3big        Bacc=0.75294 switch= 4874 harm= 5994 union=0.77594 corr=0.9888
+  f4__xgb3         Bacc=0.75316 switch= 4846 harm= 5909 union=0.77583 corr=0.9893
+  b__lgbdeep_bag3  Bacc=0.75537 switch= 4799 harm= 5286 union=0.77565 corr=0.9886
+  f4__xgb2         Bacc=0.75423 switch= 4650 harm= 5432 union=0.77508 corr=0.9909
+  f2__final4       Bacc=0.75253 switch= 4636 harm= 5862 union=0.77502 corr=0.9903
+  b__xgbd9_bag3    Bacc=0.75545 switch= 4626 harm= 5091 union=0.77499 corr=0.9894
+  b__f4final       Bacc=0.75265 switch= 4493 harm= 5687 union=0.77448 corr=0.9897
+  b__f3v2et        Bacc=0.75455 switch= 4398 harm= 5097 union=0.77411 corr=0.9896
+  b__f3ens         Bacc=0.75531 switch= 4046 harm= 4548 union=0.77276 corr=0.9921
+
+路由实验选用 B: ['b__lgb_deep', 'f1__w20']
+
+=== B=b__lgb_deep  oracle=0.77682  switch=5105 (1.959%) ===
+conf-only router=0.75707 | feature router=0.75690 (router AUC=0.9885)
+   fold0 t=0.63 acc=0.75672 switch=650 fix=309 break=332
+   fold1 t=0.64 acc=0.75731 switch=36 fix=20 break=15
+   fold2 t=0.69 acc=0.75814 switch=0 fix=0 break=0
+   fold3 t=0.63 acc=0.75708 switch=1395 fix=646 break=708
+   fold4 t=0.65 acc=0.75528 switch=150 fix=69 break=75
+
+=== B=f1__w20  oracle=0.76790  switch=2780 (1.067%) ===
+conf-only router=0.75691 | feature router=0.75726 (router AUC=0.9944)
+   fold0 t=0.72 acc=0.75741 switch=78 fix=45 break=32
+   fold1 t=0.69 acc=0.75727 switch=48 fix=25 break=22
+   fold2 t=0.64 acc=0.75812 switch=815 fix=400 break=401
+   fold3 t=0.67 acc=0.75817 switch=581 fix=279 break=284
+   fold4 t=0.64 acc=0.75535 switch=603 fix=298 break=300
+
+wrote c:\Users\ben\Desktop\数据挖掘2026\大作业\myWork\analysis_core6r7\out\router_probe.json

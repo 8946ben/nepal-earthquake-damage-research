@@ -1,0 +1,35 @@
+﻿class support: [ 25124 148259  87218]
+precision [0.7041 0.7572 0.7718] recall [0.5617 0.8529 0.6509] f1 [0.6249 0.8022 0.7062]
+confusion
+ [[ 14113  10668    343]
+ [  5368 126453  16438]
+ [   563  29885  56770]]
+
+错误中最常见的正确成员数:
+  correct_members=0 -> 51643 (81.6% of errors)
+  correct_members=1 -> 5275 (8.3% of errors)
+  correct_members=2 -> 3940 (6.2% of errors)
+  correct_members=3 -> 1929 (3.0% of errors)
+  correct_members=4 -> 457 (0.7% of errors)
+  correct_members=5 -> 21 (0.0% of errors)
+  correct_members=6 -> 0 (0.0% of errors)
+
+按真类分组的错误/全员错/可修:
+  true1: n=25124 err=11011 (43.8%) 全员错=9227 可修=1784
+  true2: n=148259 err=21806 (14.7%) 全员错=16218 可修=5588
+  true3: n=87218 err=30448 (34.9%) 全员错=26198 可修=4250
+
+错误行中真实类别概率排名:
+  rank1: 0 (0.0%)
+  rank2: 57971 (91.6%)
+  rank3: 5294 (8.4%)
+
+错误行的 max-true 间隔分位: [0.0658 0.1709 0.3692 0.592  0.7454]
+正确行的间隔分位: [0. 0. 0. 0. 0.]
+
+嵌套类1缩放: full=0.75723 nested=0.75723
+嵌套类1+类3缩放: nested=0.75707
+arith       acc=0.75723 ll=0.54464
+geo         acc=0.75723 ll=0.54464
+logit_mean  acc=0.75723 ll=0.62600
+member_logit_then_mean acc=0.75723

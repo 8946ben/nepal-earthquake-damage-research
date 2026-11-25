@@ -1,0 +1,12 @@
+{
+  "scheme": "search_top5_equal",
+  "members": [
+    "f1__w20",
+    "f1__hill9",
+    "f3__l128_83",
+    "f4__blend4",
+    "b__lgbdeep_bag3"
+  ],
+  "cv_oof": 0.7574683136288809,
+  "label_dist_gap": 0.0734
+}

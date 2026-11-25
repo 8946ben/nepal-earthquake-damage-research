@@ -3,7 +3,7 @@
   "project": "nepal-earthquake",
   "main": "C:\\Users\\ben\\Desktop\\数据挖掘2026\\大作业\\myWork",
   "createdAt": "2026-11-18T16:17:03.748Z",
-  "updatedAt": "2026-11-21T08:10:09.931Z",
+  "updatedAt": "2026-11-25T02:45:46.038Z",
   "status": "ready",
   "mode": "independent",
   "round": 1,
@@ -3120,10 +3120,90 @@
   ],
   "stats": {
     "dispatches": 51,
-    "collections": 2459,
+    "collections": 3223,
     "verifications": 0
   },
   "versions": [
+    {
+      "name": "跨鱼等权 core6 + 赤鳍R7",
+      "executor": "主控 · 6 成员",
+      "cv": 0.75723,
+      "online": 0.7561,
+      "status": "已上传 · LB 最佳",
+      "time": "11-20 16:10"
+    },
+    {
+      "name": "core6r7 换 r7 为噪声池",
+      "executor": "主控 · 6 成员",
+      "cv": 0.75729,
+      "online": 0.756,
+      "status": "已上传 · 0.7560 · 与 core6 持平",
+      "time": "11-23 00:14"
+    },
+    {
+      "name": "跨鱼等权融合 core6",
+      "executor": "主控 · 6 成员",
+      "cv": 0.757119,
+      "online": 0.756,
+      "status": "已上传 · 0.7560 · 低于 core6r7",
+      "time": "11-20 01:20"
+    },
+    {
+      "name": "w20heavy Caruana 融合",
+      "executor": "主控 · 14 成员",
+      "cv": 0.757058,
+      "online": 0.756,
+      "status": "已上传 · 0.7560 · 与 core6 持平",
+      "time": "11-23 00:02"
+    },
+    {
+      "name": "core6r7 换 r7 为 ExtraTrees",
+      "executor": "主控 · 6 成员",
+      "cv": 0.75717,
+      "online": 0.7558,
+      "status": "已上传 · 0.7558 · 低于 core6r7",
+      "time": "11-23 13:43"
+    },
+    {
+      "name": "GA 搜索 best（全 OOF，含选择偏差）",
+      "executor": "主控 · 12 成员",
+      "cv": 0.757311,
+      "online": 0.7557,
+      "status": "已上传 · 0.7557 · 含选择偏差",
+      "time": "11-23 13:41"
+    },
+    {
+      "name": "跨鱼等权 core6 · 三折种子 bagging",
+      "executor": "主控 · 3 折划分",
+      "cv": 0.75723,
+      "online": 0.7557,
+      "status": "已上传 · 0.7557 · 低于 core6r7",
+      "time": "11-21 07:55"
+    },
+    {
+      "name": "组合搜索 top5 等权（OOF 最高）",
+      "executor": "主控 · 5 成员",
+      "cv": 0.75747,
+      "online": 0.7556,
+      "status": "已上传 · 0.7556 · 低于 core6r7",
+      "time": "11-22 13:30"
+    },
+    {
+      "name": "噪声池 poolB（冲突重复组权重 0.3）",
+      "executor": "主控 · 4 成员",
+      "cv": 0.75741,
+      "online": 0.7556,
+      "status": "已上传 · 0.7556 · 低于 core6r7",
+      "time": "11-23 00:13"
+    },
+    {
+      "name": "跨鱼 hill7 加权融合",
+      "executor": "主控 · 7 成员",
+      "cv": 0.75725,
+      "online": 0.7554,
+      "status": "已上传 · 0.7554 · 低于 core6",
+      "time": "11-20 14:15"
+    },
     {
       "name": "跨鱼贪心加权融合 blend_hill",
       "executor": "主控 · 9 模型",
@@ -3131,6 +3211,38 @@
       "online": 0.7549,
       "status": "已上传 · LB #13",
       "time": "11-19 09:19"
+    },
+    {
+      "name": "青鳞单鱼最佳",
+      "executor": "青鳞 · gemini-4-argon",
+      "cv": 0.75539,
+      "online": 0.754,
+      "status": "已上传",
+      "time": "11-19 03:06"
+    },
+    {
+      "name": "银梭单鱼最佳",
+      "executor": "银梭 · DeepSeek-Flash",
+      "cv": 0.75531,
+      "online": 0.7534,
+      "status": "已上传",
+      "time": "11-19 07:45"
+    },
+    {
+      "name": "青鳞 26 模型池拼合（blend_all）",
+      "executor": "青鳞 · GLM-5.3",
+      "cv": 0.75683,
+      "online": null,
+      "status": "实验 · 未超过 9 模型",
+      "time": "11-19 16:55"
+    },
+    {
+      "name": "银梭 R4 v3 九模型等权",
+      "executor": "银梭 · DeepSeek-Flash",
+      "cv": 0.75669,
+      "online": null,
+      "status": "实验 · 本鱼新高",
+      "time": "11-19 23:18"
     },
     {
       "name": "LightGBM stacking 融合",
@@ -3157,20 +3269,60 @@
       "time": "11-19 09:19"
     },
     {
-      "name": "青鳞单鱼最佳",
-      "executor": "青鳞 · gemini-4-argon",
-      "cv": 0.75539,
-      "online": 0.754,
-      "status": "已上传",
-      "time": "11-19 03:06"
+      "name": "青鳞 R1+R2 自有融合",
+      "executor": "青鳞 · GLM-5.3",
+      "cv": 0.75589,
+      "online": null,
+      "status": "未上传",
+      "time": "11-19 16:55"
     },
     {
-      "name": "银梭单鱼最佳",
+      "name": "墨尾 R4 跨算法融合（XGB+LGB）",
+      "executor": "墨尾 · qwen3.8-flash",
+      "cv": 0.75549,
+      "online": null,
+      "status": "实验 · 本鱼新高",
+      "time": "11-19 23:56"
+    },
+    {
+      "name": "青鳞 R2 LGB_Deep319（单模）",
+      "executor": "青鳞 · GLM-5.3",
+      "cv": 0.75499,
+      "online": null,
+      "status": "中间产物",
+      "time": "11-19 08:37"
+    },
+    {
+      "name": "青鳞 R2 XGB_Hist_D9（单模）",
+      "executor": "青鳞 · GLM-5.3",
+      "cv": 0.7549,
+      "online": null,
+      "status": "中间产物",
+      "time": "11-19 08:37"
+    },
+    {
+      "name": "银梭 单模最佳 v2_et（extra_trees）",
       "executor": "银梭 · DeepSeek-Flash",
-      "cv": 0.75531,
-      "online": 0.7534,
-      "status": "已上传",
+      "cv": 0.75455,
+      "online": null,
+      "status": "中间产物",
       "time": "11-19 07:45"
+    },
+    {
+      "name": "青鳞 R2 CatBoost_D7（单模）",
+      "executor": "青鳞 · GLM-5.3",
+      "cv": 0.75405,
+      "online": null,
+      "status": "中间产物",
+      "time": "11-19 08:37"
+    },
+    {
+      "name": "银梭 R1 最佳（等权融合）",
+      "executor": "银梭 · DeepSeek-Flash",
+      "cv": 0.75334,
+      "online": null,
+      "status": "已被 R2 超过",
+      "time": "11-19 02:19"
     },
     {
       "name": "完整特征 LightGBM（196 列）",
@@ -3205,6 +3357,22 @@
       "time": "—"
     },
     {
+      "name": "赤鳍 R4 四模型等权（+CatBoost）",
+      "executor": "赤鳍 · hy4-flash-free",
+      "cv": 0.75253,
+      "online": null,
+      "status": "实验 · 本鱼新高",
+      "time": "11-19 23:34"
+    },
+    {
+      "name": "赤鳍 R3 四模型等权（+lgbm_extra）",
+      "executor": "赤鳍 · hy4-flash-free",
+      "cv": 0.752372,
+      "online": null,
+      "status": "实验 · 本鱼新高",
+      "time": "11-19 19:06"
+    },
+    {
       "name": "赤鳍单鱼最佳",
       "executor": "赤鳍 · hy4-flash-free",
       "cv": 0.75205,
@@ -3221,84 +3389,20 @@
       "time": "—"
     },
     {
-      "name": "强基线（38 列原始，geo 作类别）",
-      "executor": "主控 v1",
-      "cv": 0.75024,
-      "online": null,
-      "status": "基线",
-      "time": "—"
-    },
-    {
-      "name": "基线（geo 误作数值）",
-      "executor": "主控 v1",
-      "cv": 0.7472,
-      "online": null,
-      "status": "反例教材",
-      "time": "—"
-    },
-    {
-      "name": "青鳞 26 模型池拼合（blend_all）",
-      "executor": "青鳞 · GLM-5.3",
-      "cv": 0.75683,
-      "online": null,
-      "status": "实验 · 未超过 9 模型",
-      "time": "11-19 16:55"
-    },
-    {
-      "name": "青鳞 R1+R2 自有融合",
-      "executor": "青鳞 · GLM-5.3",
-      "cv": 0.75589,
-      "online": null,
-      "status": "未上传",
-      "time": "11-19 16:55"
-    },
-    {
-      "name": "青鳞 R2 LGB_Deep319（单模）",
-      "executor": "青鳞 · GLM-5.3",
-      "cv": 0.75499,
-      "online": null,
-      "status": "中间产物",
-      "time": "11-19 08:37"
-    },
-    {
-      "name": "青鳞 R2 XGB_Hist_D9（单模）",
-      "executor": "青鳞 · GLM-5.3",
-      "cv": 0.7549,
-      "online": null,
-      "status": "中间产物",
-      "time": "11-19 08:37"
-    },
-    {
-      "name": "青鳞 R2 CatBoost_D7（单模）",
-      "executor": "青鳞 · GLM-5.3",
-      "cv": 0.75405,
-      "online": null,
-      "status": "中间产物",
-      "time": "11-19 08:37"
-    },
-    {
-      "name": "银梭 单模最佳 v2_et（extra_trees）",
-      "executor": "银梭 · DeepSeek-Flash",
-      "cv": 0.75455,
-      "online": null,
-      "status": "中间产物",
-      "time": "11-19 07:45"
-    },
-    {
-      "name": "银梭 R1 最佳（等权融合）",
-      "executor": "银梭 · DeepSeek-Flash",
-      "cv": 0.75334,
-      "online": null,
-      "status": "已被 R2 超过",
-      "time": "11-19 02:19"
-    },
-    {
       "name": "赤鳍 lgbm_allfull（20 列 TE）",
       "executor": "赤鳍 · hy4-flash-free",
       "cv": 0.75162,
       "online": null,
       "status": "中间产物",
       "time": "11-19 08:40"
+    },
+    {
+      "name": "强基线（38 列原始，geo 作类别）",
+      "executor": "主控 v1",
+      "cv": 0.75024,
+      "online": null,
+      "status": "基线",
+      "time": "—"
     },
     {
       "name": "赤鳍 xgb_g7",
@@ -3317,68 +3421,12 @@
       "time": "11-19 01:29"
     },
     {
-      "name": "赤鳍 R3 四模型等权（+lgbm_extra）",
-      "executor": "赤鳍 · hy4-flash-free",
-      "cv": 0.752372,
+      "name": "基线（geo 误作数值）",
+      "executor": "主控 v1",
+      "cv": 0.7472,
       "online": null,
-      "status": "实验 · 本鱼新高",
-      "time": "11-19 19:06"
-    },
-    {
-      "name": "跨鱼等权融合 core6",
-      "executor": "主控 · 6 成员",
-      "cv": 0.757119,
-      "online": 0.756,
-      "status": "已上传 · LB #3",
-      "time": "11-20 01:20"
-    },
-    {
-      "name": "银梭 R4 v3 九模型等权",
-      "executor": "银梭 · DeepSeek-Flash",
-      "cv": 0.75669,
-      "online": null,
-      "status": "实验 · 本鱼新高",
-      "time": "11-19 23:18"
-    },
-    {
-      "name": "墨尾 R4 跨算法融合（XGB+LGB）",
-      "executor": "墨尾 · qwen3.8-flash",
-      "cv": 0.75549,
-      "online": null,
-      "status": "实验 · 本鱼新高",
-      "time": "11-19 23:56"
-    },
-    {
-      "name": "赤鳍 R4 四模型等权（+CatBoost）",
-      "executor": "赤鳍 · hy4-flash-free",
-      "cv": 0.75253,
-      "online": null,
-      "status": "实验 · 本鱼新高",
-      "time": "11-19 23:34"
-    },
-    {
-      "name": "跨鱼 hill7 加权融合",
-      "executor": "主控 · 7 成员",
-      "cv": 0.75725,
-      "online": 0.7554,
-      "status": "已上传 · 0.7554 · 低于 core6",
-      "time": "11-20 14:15"
-    },
-    {
-      "name": "跨鱼等权 core6 + 赤鳍R7",
-      "executor": "主控 · 6 成员",
-      "cv": 0.75723,
-      "online": 0.7561,
-      "status": "已上传 · LB 最佳",
-      "time": "11-20 16:10"
-    },
-    {
-      "name": "跨鱼等权 core6 · 三折种子 bagging",
-      "executor": "主控 · 3 折划分",
-      "cv": 0.75723,
-      "online": 0.7557,
-      "status": "已上传 · 0.7557 · 低于 core6r7",
-      "time": "11-21 07:55"
+      "status": "反例教材",
+      "time": "—"
     }
   ]
 }

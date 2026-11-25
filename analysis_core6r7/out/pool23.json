@@ -1,0 +1,245 @@
+{
+  "all23": {
+    "n": 23,
+    "cv_f1": 0.75695,
+    "cv_ll": 0.544247,
+    "d_vs_base": -0.000284,
+    "members": [
+      "lgb_deep",
+      "xgb_d9",
+      "xgb(d8)",
+      "f3_ensemble",
+      "f3_v2_et",
+      "f4_final",
+      "v3_ff75_82",
+      "v3_lr03_81",
+      "v3_l128_83",
+      "v3_tegeo_80",
+      "v3_l192_85",
+      "v3et_77",
+      "v3et_te_77",
+      "v3ova_51",
+      "v3ord_11",
+      "c3",
+      "xgb(s42)",
+      "xgb_s7",
+      "xgb_small",
+      "r2_blend",
+      "champion4",
+      "lgbm_fine_te",
+      "lgbm_v2_w20"
+    ]
+  },
+  "atom19": {
+    "n": 19,
+    "cv_f1": 0.757111,
+    "cv_ll": 0.543976,
+    "d_vs_base": -0.000123,
+    "members": [
+      "lgb_deep",
+      "xgb_d9",
+      "xgb(d8)",
+      "f3_v2_et",
+      "v3_ff75_82",
+      "v3_lr03_81",
+      "v3_l128_83",
+      "v3_tegeo_80",
+      "v3_l192_85",
+      "v3et_77",
+      "v3et_te_77",
+      "v3ova_51",
+      "v3ord_11",
+      "c3",
+      "xgb(s42)",
+      "xgb_s7",
+      "xgb_small",
+      "lgbm_fine_te",
+      "lgbm_v2_w20"
+    ]
+  },
+  "base": {
+    "cv_f1": 0.757234,
+    "cv_ll": 0.544637
+  },
+  "fold_check": {
+    "base": [
+      0.757161,
+      0.757214,
+      0.758135,
+      0.758269,
+      0.755391
+    ],
+    "all23": [
+      0.75743,
+      0.756332,
+      0.758193,
+      0.758001,
+      0.754797
+    ],
+    "wins": 2,
+    "argmax_diff": 2099
+  },
+  "singles": [
+    {
+      "name": "lgb_deep",
+      "slot": "①",
+      "cv": 0.754989,
+      "page_cv": 0.75499,
+      "fusion": false
+    },
+    {
+      "name": "xgb_d9",
+      "slot": "①",
+      "cv": 0.754897,
+      "page_cv": 0.7549,
+      "fusion": false
+    },
+    {
+      "name": "xgb(d8)",
+      "slot": "①",
+      "cv": 0.754571,
+      "page_cv": 0.75457,
+      "fusion": false
+    },
+    {
+      "name": "f3_ensemble",
+      "slot": "①",
+      "cv": 0.755308,
+      "page_cv": 0.75531,
+      "fusion": true
+    },
+    {
+      "name": "f3_v2_et",
+      "slot": "①",
+      "cv": 0.754552,
+      "page_cv": 0.75455,
+      "fusion": false
+    },
+    {
+      "name": "f4_final",
+      "slot": "①",
+      "cv": 0.752653,
+      "page_cv": 0.75265,
+      "fusion": true
+    },
+    {
+      "name": "v3_ff75_82",
+      "slot": "②",
+      "cv": 0.755926,
+      "page_cv": 0.75593,
+      "fusion": false
+    },
+    {
+      "name": "v3_lr03_81",
+      "slot": "②",
+      "cv": 0.755914,
+      "page_cv": 0.75591,
+      "fusion": false
+    },
+    {
+      "name": "v3_l128_83",
+      "slot": "②",
+      "cv": 0.755561,
+      "page_cv": 0.75556,
+      "fusion": false
+    },
+    {
+      "name": "v3_tegeo_80",
+      "slot": "②",
+      "cv": 0.755377,
+      "page_cv": 0.75538,
+      "fusion": false
+    },
+    {
+      "name": "v3_l192_85",
+      "slot": "②",
+      "cv": 0.755316,
+      "page_cv": 0.75532,
+      "fusion": false
+    },
+    {
+      "name": "v3et_77",
+      "slot": "②",
+      "cv": 0.755285,
+      "page_cv": 0.75528,
+      "fusion": false
+    },
+    {
+      "name": "v3et_te_77",
+      "slot": "②",
+      "cv": 0.754771,
+      "page_cv": 0.75477,
+      "fusion": false
+    },
+    {
+      "name": "v3ova_51",
+      "slot": "②",
+      "cv": 0.754138,
+      "page_cv": 0.75414,
+      "fusion": false
+    },
+    {
+      "name": "v3ord_11",
+      "slot": "②",
+      "cv": 0.754007,
+      "page_cv": 0.75401,
+      "fusion": false
+    },
+    {
+      "name": "c3",
+      "slot": "④",
+      "cv": 0.753654,
+      "page_cv": 0.75365,
+      "fusion": false
+    },
+    {
+      "name": "xgb(s42)",
+      "slot": "④",
+      "cv": 0.754287,
+      "page_cv": 0.75429,
+      "fusion": false
+    },
+    {
+      "name": "xgb_s7",
+      "slot": "④",
+      "cv": 0.754233,
+      "page_cv": 0.75423,
+      "fusion": false
+    },
+    {
+      "name": "xgb_small",
+      "slot": "④",
+      "cv": 0.753155,
+      "page_cv": 0.75316,
+      "fusion": false
+    },
+    {
+      "name": "r2_blend",
+      "slot": "④",
+      "cv": 0.752653,
+      "page_cv": 0.75265,
+      "fusion": true
+    },
+    {
+      "name": "champion4",
+      "slot": "⑥",
+      "cv": 0.75253,
+      "page_cv": 0.75253,
+      "fusion": true
+    },
+    {
+      "name": "lgbm_fine_te",
+      "slot": "⑥",
+      "cv": 0.750174,
+      "page_cv": null,
+      "fusion": false
+    },
+    {
+      "name": "lgbm_v2_w20",
+      "slot": "⑥",
+      "cv": 0.757104,
+      "page_cv": null,
+      "fusion": false
+    }
+  ]
+}

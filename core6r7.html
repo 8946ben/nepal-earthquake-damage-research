@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成员结构 · core6r7</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --card2:#f8fafc; --line:#e3e9f2;
+    --tx:#1e293b; --sub:#64748b; --dim:#94a3b8;
+    --acc:#2563eb; --teal:#0d9488; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --chip:#eef4ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--tx);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.7;padding:34px 18px 70px}
+  .wrap{max-width:1160px;margin:0 auto}
+  nav{display:flex;gap:6px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  nav a{padding:7px 16px;border-radius:8px;font-size:13.5px;color:var(--sub);text-decoration:none;border:1px solid transparent}
+  nav a:hover{background:#eef2f7;color:var(--tx)}
+  nav a.active{background:var(--acc);color:#fff}
+  h1{font-size:26px;letter-spacing:.3px;margin-bottom:6px}
+  h1 .badge{font-size:11px;background:var(--teal);color:#fff;border-radius:6px;padding:3px 10px;vertical-align:3px;margin-left:10px;letter-spacing:.5px}
+  .meta{color:var(--sub);font-size:12.5px;margin-bottom:24px}
+  h2{font-size:18px;margin:34px 0 14px;padding-left:12px;border-left:4px solid var(--acc)}
+  h3{font-size:15px;margin-bottom:8px}
+  a{color:var(--acc);text-decoration:none}
+  code{font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;background:#eef2f7;color:#0f766e;padding:1px 5px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;line-height:1.7;margin:10px 0}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi b{display:block;font-size:22px;color:var(--teal);font-variant-numeric:tabular-nums}
+  .kpi span{font-size:12px;color:var(--sub)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px;margin-bottom:14px}
+  th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:var(--chip);font-size:12.5px;color:#334155}
+  tr:last-child td{border-bottom:none}
+  .num{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+  .up{color:var(--good);font-weight:700}
+  .member{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .member h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .slot{font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:2px 9px;font-weight:600}
+  .wt{font-size:11px;background:#e6fffb;color:var(--teal);border:1px solid #b2f5ea;border-radius:20px;padding:1px 9px}
+  .cv{font-size:11px;background:#f1f5f9;color:#475569;border-radius:20px;padding:1px 9px;font-family:Consolas,monospace}
+  .chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:6px 0 12px}
+  .chain b{color:var(--tx)}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;font-size:13px;color:#78350f;margin-top:8px}
+  .tip{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px 18px;font-size:13px;color:#1e3a8a;margin-top:8px}
+  .tag{display:inline-block;font-size:11px;color:#475569;background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px}
+
+  /* ── 决策路径树 ── */
+  .tree-wrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .tree-scroll{overflow-x:auto;overflow-y:hidden}
+  #tree-host{min-width:720px}
+  #tree-host svg{display:block;width:100%;height:auto}
+  .node{cursor:pointer}
+  .node .box{transition:stroke .12s,stroke-width .12s}
+  .node:hover .box{stroke:var(--acc);stroke-width:1.8}
+  .node:hover .nm{fill:#1d4ed8}
+  .tree-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--sub)}
+  .lg{display:inline-flex;align-items:center;gap:6px}
+  .lg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .lg .ln{width:18px;border-top:2px dashed #94a3b8;display:inline-block}
+  .tt{position:absolute;z-index:30;width:330px;max-width:calc(100% - 20px);background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 13px;font-size:12px;line-height:1.65;box-shadow:0 10px 30px rgba(15,23,42,.28);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .12s,transform .12s;pointer-events:none}
+  .tt.on{opacity:1;visibility:visible;transform:translateY(0)}
+  .tt b{display:block;font-family:Consolas,monospace;font-size:13px;color:#fff;margin-bottom:3px}
+  .tt .m{color:#93c5fd;font-size:11.5px;margin-bottom:6px}
+  .tt .d{color:#cbd5e1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <a href="methods.html">方法总览</a>
+    <a href="log.html">探索日志</a>
+    <a href="core6r7.html" class="active">成员结构</a>
+  </nav>
+
+  <h1>core6r7 成员结构 <span class="badge">BEST</span></h1>
+  <div class="meta">
+    6 个概率矩阵固定等权（各 1/6）→ argmax ｜ 5 折 OOF micro-F1 0.75723 ｜ 线上 LB 0.7561 ｜ 无任何拟合权重
+  </div>
+
+  <div class="kpi">
+    <div><b>0.75723</b><span>本地 CV（5 折 OOF）</span></div>
+    <div><b>0.7561</b><span>线上 LB（当前最佳）</span></div>
+    <div><b>6</b><span>顶层成员（各 1/6）</span></div>
+    <div><b>0</b><span>拟合参数</span></div>
+  </div>
+
+  <h2>一、决策路径</h2>
+  <div class="tree-wrap">
+    <div class="tree-scroll"><div id="tree-host"></div></div>
+    <div class="tree-legend">
+      <span class="lg"><i style="background:#0d9488"></i>LightGBM</span>
+      <span class="lg"><i style="background:#b45309"></i>XGBoost</span>
+      <span class="lg"><i style="background:#7c3aed"></i>融合体</span>
+      <span class="lg"><span class="ln"></span>说明 / 后处理</span>
+      <span style="margin-left:auto;color:#94a3b8">右列＝单模 CV · 父节点内权重 · 悬浮看详情</span>
+    </div>
+    <div class="tt" id="tt"></div>
+  </div>
+  <div class="tip">
+    树形是简化画法：真实结构是 DAG —— ⑥ chirui_r7 会对 ① 的输出做 ×0.94 校准，⑤ 与 ④ 内的 xgb 则是同一个模型（重复计数）。
+  </div>
+
+  <h2>二、六个顶层成员</h2>
+  <table>
+    <tr><th>槽位</th><th>成员</th><th>来源</th><th>内部结构</th><th>单模 CV</th><th>权重</th></tr>
+    <tr>
+      <td>①</td><td><b>hill9</b></td><td>青鳞（跨鱼融合）</td>
+      <td>6 个子模型各 1/6</td><td class="num">0.75684</td><td class="num">1/6</td>
+    </tr>
+    <tr>
+      <td>②</td><td><b>final9</b></td><td>银梭 R4</td>
+      <td>9 个 v3 特征 LGB 变体等权</td><td class="num">0.75669</td><td class="num">1/6</td>
+    </tr>
+    <tr>
+      <td>③</td><td><b>ff75_82</b></td><td>银梭 R4</td>
+      <td>单个 LGB（extra_trees）</td><td class="num">0.75593</td><td class="num">1/6</td>
+    </tr>
+    <tr>
+      <td>④</td><td><b>blend4</b></td><td>墨尾 R4</td>
+      <td>5 个成员，权重 1:1:1:1:2</td><td class="num">0.75549</td><td class="num">1/6</td>
+    </tr>
+    <tr>
+      <td>⑤</td><td><b>xgb</b></td><td>墨尾 R4</td>
+      <td>单个 XGBoost depth9</td><td class="num">0.75429</td><td class="num">1/6</td>
+    </tr>
+    <tr>
+      <td>⑥</td><td><b>chirui_r7</b></td><td>赤鳍 R7</td>
+      <td>0.8·champion4 + 0.1·fine_te + 0.1·w20，再 p1×0.94</td><td class="num">0.75289</td><td class="num">1/6</td>
+    </tr>
+  </table>
+
+  <h2>三、逐成员展开</h2>
+
+  <div class="member">
+    <h3><span class="slot">①</span> 青鳞 hill9 <span class="cv">CV 0.75684</span> <span class="wt">权重 1/6</span></h3>
+    <div class="chain">结构：<b>6 个子模型 × 1/6</b>（候选池 9 个，贪心加权后仅 6 个非零）</div>
+    <table>
+      <tr><th>子成员</th><th>算法</th><th>关键配置</th><th>种子</th><th>单模 CV</th><th>权重</th></tr>
+      <tr><td>lgb_deep</td><td>LightGBM（GBDT）</td><td>2200 棵、lr 0.038、319 叶、depth 14、colsample 0.5、subsample 0.8、min_child 65、cat_smooth 100；260 列 + 折内层级 TE</td><td class="num">7042+fold</td><td class="num">0.75499</td><td class="num">1/6</td></tr>
+      <tr><td>xgb_d9</td><td>XGBoost hist</td><td>depth 9、1500 棵、hist 树方法</td><td class="num">8042+fold</td><td class="num">0.75490</td><td class="num">1/6</td></tr>
+      <tr><td>xgb</td><td>XGBoost</td><td>depth 8、1200 棵</td><td class="num">4042+fold</td><td class="num">0.75457</td><td class="num">1/6</td></tr>
+      <tr><td>f3_ensemble</td><td>银梭四模型融合</td><td>v2_et(77) + v2_et2(123) + v2_te(31) + ord_a(11)，各 1/4</td><td class="num">77/123/31/11</td><td class="num">0.75531</td><td class="num">1/6</td></tr>
+      <tr><td>f3_v2_et</td><td>LightGBM extra_trees</td><td>v2 特征 143 列、160 叶、随机分裂</td><td class="num">77</td><td class="num">0.75455</td><td class="num">1/6</td></tr>
+      <tr><td>f4_final</td><td>墨尾九模型融合</td><td>9 个成员加权 + grade1 概率 ×1.05 校准</td><td class="num">42/123</td><td class="num">0.75265</td><td class="num">1/6</td></tr>
+    </table>
+    <div class="tip">未获权重：f3_v2_et2、f4_lgbm_base_s123、f4_lgbm_base —— 贪心过程判定加入无收益。</div>
+  </div>
+
+  <div class="member">
+    <h3><span class="slot">②</span> 银梭 final9 <span class="cv">CV 0.75669</span> <span class="wt">权重 1/6</span></h3>
+    <div class="chain">结构：<b>9 个 v3 特征模型完全等权</b>（v3 = 201 列：v2 + geo3 建造工艺画像 / 质量聚合 / 组内百分位 / 组合计数 + 折内 geo TE）</div>
+    <table>
+      <tr><th>子成员</th><th>算法 / 变化点</th><th>单模 CV</th></tr>
+      <tr><td>v3et_tegeo_ff75_82</td><td>LGB extra_trees，ff=0.75</td><td class="num">0.75593</td></tr>
+      <tr><td>v3et_tegeo_lr03_81</td><td>低学习率 0.03</td><td class="num">0.75591</td></tr>
+      <tr><td>v3et_tegeo_l128_83</td><td>128 叶</td><td class="num">0.75556</td></tr>
+      <tr><td>v3et_tegeo_80</td><td>基准 extra_trees（160 叶）</td><td class="num">0.75538</td></tr>
+      <tr><td>v3et_tegeo_l192_85</td><td>192 叶</td><td class="num">0.75532</td></tr>
+      <tr><td>v3et_77</td><td>v3 特征、不做 TE</td><td class="num">0.75528</td></tr>
+      <tr><td>v3et_te_77</td><td>全量列 TE</td><td class="num">0.75477</td></tr>
+      <tr><td>v3ova_51</td><td>multiclassova（一对其余）</td><td class="num">0.75414</td></tr>
+      <tr><td>v3ord_11</td><td>有序回归（P(y≥2)、P(y≥3)）</td><td class="num">0.75401</td></tr>
+    </table>
+    <div class="tip">9 个模型全部是 LightGBM 树集成；差异来自叶数、学习率、TE 键、目标函数（multiclass / ova / ordinal）。</div>
+  </div>
+
+  <div class="member">
+    <h3><span class="slot">③</span> 银梭 ff75_82 <span class="cv">CV 0.75593</span> <span class="wt">权重 1/6</span></h3>
+    <table>
+      <tr><th>项目</th><th>配置</th></tr>
+      <tr><td>算法</td><td>LightGBM，<code>extra_trees=True</code>（随机分裂，接近随机森林 + boosting）</td></tr>
+      <tr><td>特征</td><td>v3 共 201 列 + geo3/geo2 折内目标编码（α=20）</td></tr>
+      <tr><td>超参</td><td>feature_fraction 0.75、160 叶、rounds 4000、early stopping 150</td></tr>
+      <tr><td>模型种子</td><td class="num">82 + fold</td></tr>
+      <tr><td>说明</td><td>它是 final9 里最强的单模，单独占一个槽位，用于增强该族的话语权</td></tr>
+    </table>
+  </div>
+
+  <div class="member">
+    <h3><span class="slot">④</span> 墨尾 blend4 <span class="cv">CV 0.75549</span> <span class="wt">权重 1/6</span></h3>
+    <div class="chain">结构：<b>5 个成员，权重 1:1:1:1:2</b>（r2_blend 占 2 份）</div>
+    <table>
+      <tr><th>子成员</th><th>算法</th><th>说明</th><th>单模 CV</th><th>权重</th></tr>
+      <tr><td>c3</td><td>LightGBM</td><td>v3 特征主模型，127 叶 / lr .04 / λ5</td><td class="num">0.75365</td><td class="num">1/6</td></tr>
+      <tr><td>xgb</td><td>XGBoost depth9</td><td>seed 42，lr .03 / λ10 / col .5</td><td class="num">0.75429</td><td class="num">1/6</td></tr>
+      <tr><td>xgb_s7</td><td>XGBoost depth9</td><td>同上，seed 7</td><td class="num">0.75423</td><td class="num">1/6</td></tr>
+      <tr><td>xgb_small</td><td>XGBoost</td><td>depth7 / lr .05 / mcw 40，较保守</td><td class="num">0.75316</td><td class="num">1/6</td></tr>
+      <tr><td>r2_blend</td><td>第二轮九模型融合</td><td>v2 特征、无上下文；单模最弱但相关性最低，作稳定项</td><td class="num">0.75265</td><td class="num">2/6</td></tr>
+    </table>
+    <div class="tip">单模 CV 来自 fish-0004 的同一折划分（StratifiedKFold 5 折、seed 42）。r2_blend 单模最低却占 2 份权重，是因为它提供的误差最不相关，融合看的是增量而非绝对分数。</div>
+  </div>
+
+  <div class="member">
+    <h3><span class="slot">⑤</span> 墨尾 xgb <span class="cv">CV 0.75429</span> <span class="wt">权重 1/6</span></h3>
+    <table>
+      <tr><th>项目</th><th>配置</th></tr>
+      <tr><td>算法</td><td>XGBoost depth 9（hist）</td></tr>
+      <tr><td>特征</td><td>v3 特征（墨尾版本）</td></tr>
+      <tr><td>种子</td><td class="num">42</td></tr>
+      <tr><td>说明</td><td>与 blend4 内的 xgb 同源 —— 这是 core6r7 的一处重复计数</td></tr>
+    </table>
+  </div>
+
+  <div class="member">
+    <h3><span class="slot">⑥</span> 赤鳍 chirui_r7 <span class="cv">CV 0.75289</span> <span class="wt">权重 1/6</span></h3>
+    <div class="chain">结构：<b>0.80·champion4 + 0.10·lgbm_fine_te + 0.10·lgbm_v2_w20</b>，最后对 p1 乘 <b>k=0.94</b></div>
+    <table>
+      <tr><th>子成员</th><th>算法</th><th>说明</th><th>权重</th></tr>
+      <tr><td>champion4</td><td>融合体</td><td>lgbm_v2 + lgbm_allfull + xgb_g7 + lgbm_extra_s100 等权</td><td class="num">0.80</td></tr>
+      <tr><td>lgbm_fine_te</td><td>LightGBM</td><td>更细折内 TE：geo3×age桶、geo2×age桶、geo3×楼层、geo2×楼层、geo1×地基×age桶</td><td class="num">0.10</td></tr>
+      <tr><td>lgbm_v2_w20</td><td>LightGBM</td><td>类 1 样本权重 2.0 的版本</td><td class="num">0.10</td></tr>
+      <tr><td>p1 校准</td><td>决策后处理</td><td>类 1 概率 ×0.94（k 只在内层 4 折选，嵌套验证）</td><td class="num">—</td></tr>
+    </table>
+    <div class="tip">champion4 内部四个成员的 20 列组合目标编码（mean/P1/P2/P3）在训练折内做 OOF，避免泄漏。</div>
+  </div>
+
+  <h2>四、基础模型按算法族汇总</h2>
+  <table>
+    <tr><th>算法族</th><th>出现的成员</th><th>特点</th></tr>
+    <tr><td><b>LightGBM（GBDT）</b></td><td>lgb_deep、f3_v2_et、final9 九个、ff75_82、墨尾 c3、赤鳍 champion4 与 fine_te / w20</td><td>主力；叶数 64~319、lr 0.03~0.08、可开 extra_trees / dart / goss</td></tr>
+    <tr><td><b>LightGBM extra_trees</b></td><td>f3_v2_et、f3_v2_et2、final9 大部分、ff75_82</td><td>随机分裂，降低方差，与普通 GBDT 相关性稍低</td></tr>
+    <tr><td><b>LightGBM 有序回归</b></td><td>ord_a、v3ord_11</td><td>两个二分类（P(y≥2)、P(y≥3)）合成三类概率</td></tr>
+    <tr><td><b>LightGBM multiclassova</b></td><td>v3ova_51</td><td>一对其余，概率尺度与 multiclass 不同，提供多样性</td></tr>
+    <tr><td><b>XGBoost</b></td><td>xgb_d9、xgb、墨尾 xgb / xgb_s7 / xgb_small</td><td>depth 8~9、hist；与 LGB 误差结构不同</td></tr>
+    <tr><td><b>CatBoost</b></td><td>青鳞 cb_d7、赤鳍 CatBoost 成员（在 r2_blend / champion4 内）</td><td>原生类别特征 + 有序目标统计；CPU 单折较慢</td></tr>
+    <tr><td><b>ExtraTrees（sklearn）</b></td><td>银梭 etskl（未进入 core6r7）</td><td>纯 bagging 森林，不是 GBDT；因单模较弱未入选</td></tr>
+    <tr><td><b>HistGradientBoosting</b></td><td>青鳞 histgb（未进入 core6r7）</td><td>sklearn 原生 GBDT，类别基数限制 255</td></tr>
+  </table>
+
+  <h2>五、有效权重与重复计数</h2>
+  <div class="note">
+    顶层看是 6 个成员各 1/6，但内部存在跨成员复用：
+    <ul style="padding-left:20px;margin-top:6px">
+      <li>hill9 内已含银梭的 f3_ensemble、f3_v2_et 和墨尾的 f4_final</li>
+      <li>blend4 内的 xgb 与独立槽位 ⑤ 的 xgb 是同一个模型</li>
+    </ul>
+    折算到"鱼"这一级：青鳞 ≈ 1.0 份、银梭 ≈ 1.36 份、墨尾 ≈ 1.36 份、赤鳍 1.0 份（总 4.72，均分到 6 个槽位）。
+    实验过按鱼重新均权（family-equal），CV 0.75680，反而更低，所以保留现状。
+  </div>
+
+  <h2>六、性能数字</h2>
+  <table>
+    <tr><th>指标</th><th>值</th></tr>
+    <tr><td>OOF micro-F1</td><td class="num up">0.75723</td></tr>
+    <tr><td>OOF logloss</td><td class="num">0.54464</td></tr>
+    <tr><td>类 1 / 2 / 3 的 F1</td><td class="num">0.6247 / 0.8021 / 0.7062</td></tr>
+    <tr><td>线上 LB</td><td class="num up">0.7561</td></tr>
+    <tr><td>CV → LB 差值</td><td class="num">0.0011</td></tr>
+    <tr><td>提交分布与训练分布最大偏差</td><td class="num">0.0728</td></tr>
+  </table>
+
+  <div class="tip">
+    核心结论：这套结构的强度来自"同一份数据上的不同特征表示（v2 / v3 / 260 列层级 TE）+ 不同树算法（LGB / XGB / CatBoost）+ 不同目标函数（multiclass / ova / ordinal）"的误差互补，
+    而不是单个模型更强。6 个槽位等权即可，任何权重拟合都会在线上反噬。
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var HOST = document.getElementById('tree-host');
+  var TIP = document.getElementById('tt');
+  if (!HOST || !TIP) return;
+  var WRAP = HOST.parentNode.parentNode;
+
+  var DATA = {
+    name: 'core6r7', role: '最终融合', cv: '0.75723',
+    desc: '6 个概率矩阵固定等权（各 1/6）后 argmax 得到 1/2/3 级。线上 LB 0.7561，OOF logloss 0.54464，无任何拟合权重。',
+    children: [
+      {
+        name: 'hill9', slot: '①', src: '青鳞', role: '青鳞（跨鱼融合）', cv: '0.75684', w: '1/6',
+        desc: '6 个子模型各 1/6（候选池 9 个，贪心加权后仅 6 个非零）。未获权重：f3_v2_et2、f4_lgbm_base_s123、f4_lgbm_base。',
+        children: [
+          { name: 'lgb_deep', role: 'LightGBM', tag: 'LGB', cv: '0.75499', desc: '2200 棵、lr 0.038、319 叶、depth 14、colsample 0.5、subsample 0.8、min_child 65、cat_smooth 100；260 列 + 折内层级 TE；seed 7042+fold。' },
+          { name: 'xgb_d9', role: 'XGBoost hist', tag: 'XGB', cv: '0.75490', desc: 'depth 9、1500 棵，hist 树方法，seed 8042+fold。' },
+          { name: 'xgb', role: 'XGBoost', tag: 'XGB', cv: '0.75457', desc: 'depth 8、1200 棵，seed 4042+fold。' },
+          { name: 'f3_ensemble', role: '融合', tag: '融合', cv: '0.75531', desc: '银梭四模型：v2_et(77) + v2_et2(123) + v2_te(31) + ord_a(11)，各 1/4。' },
+          { name: 'f3_v2_et', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75455', desc: 'v2 特征 143 列、160 叶、随机分裂，seed 77。' },
+          { name: 'f4_final', role: '融合', tag: '融合', cv: '0.75265', desc: '墨尾九模型加权 + grade1 概率 ×1.05 校准，seed 42/123。' }
+        ]
+      },
+      {
+        name: 'final9', slot: '②', src: '银梭', role: '银梭 R4', cv: '0.75669', w: '1/6',
+        desc: '9 个 v3 特征 LGB 变体完全等权。v3 = 201 列：v2 + geo3 建造工艺画像 / 质量聚合 / 组内百分位 / 组合计数 + 折内 geo TE。',
+        children: [
+          { name: 'v3et_tegeo_ff75_82', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75593', desc: 'v3 201 列，feature_fraction 0.75，折内 geo TE。' },
+          { name: 'v3et_tegeo_lr03_81', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75591', desc: '低学习率 0.03。' },
+          { name: 'v3et_tegeo_l128_83', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75556', desc: '128 叶。' },
+          { name: 'v3et_tegeo_80', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75538', desc: '基准 extra_trees，160 叶。' },
+          { name: 'v3et_tegeo_l192_85', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75532', desc: '192 叶。' },
+          { name: 'v3et_77', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75528', desc: 'v3 特征，不做 TE。' },
+          { name: 'v3et_te_77', role: 'LightGBM extra_trees', tag: 'LGB', cv: '0.75477', desc: '全量列 TE。' },
+          { name: 'v3ova_51', role: 'LightGBM multiclassova', tag: 'LGB', cv: '0.75414', desc: '一对其余，概率尺度与 multiclass 不同，提供多样性。' },
+          { name: 'v3ord_11', role: 'LightGBM 有序回归', tag: 'LGB', cv: '0.75401', desc: 'P(y≥2)、P(y≥3) 两个二分类合成三类概率。' }
+        ]
+      },
+      {
+        name: 'ff75_82', slot: '③', src: '银梭', role: '银梭 R4', cv: '0.75593', w: '1/6',
+        desc: '单个 LGB（extra_trees=True）。v3 201 列 + 折内 geo TE(α=20)，ff=0.75、160 叶、4000 轮、早停 150、seed 82+fold。它是 final9 中最强的单模，单独占槽以增强该族话语权。',
+        children: [
+          { name: '（单模型，无子成员）', dashed: true, role: '说明', desc: '它本身就是 final9 里最强的那一个 LGB 单模，单独占一个槽位；详细配置见下方 ③。' }
+        ]
+      },
+      {
+        name: 'blend4', slot: '④', src: '墨尾', role: '墨尾 R4', cv: '0.75549', w: '1/6',
+        desc: '5 个成员按 1:1:1:1:2 固定权重（r2_blend 占 2 份）。',
+        children: [
+          { name: 'c3', role: 'LightGBM', tag: 'LGB', cv: '0.75365', w: '1/6', desc: 'LightGBM 127 叶 / lr .04 / λ5，v3 特征主模型；单模 0.75365，权重 1/6。' },
+          { name: 'xgb', role: 'XGBoost depth9', tag: 'XGB', cv: '0.75429', w: '1/6', desc: 'depth9 / lr .03 / λ10 / col .5，seed 42；单模 0.75429，权重 1/6。与独立槽位 ⑤ 同源。' },
+          { name: 'xgb_s7', role: 'XGBoost depth9', tag: 'XGB', cv: '0.75423', w: '1/6', desc: '同 xgb 配置，seed 7；单模 0.75423，权重 1/6。' },
+          { name: 'xgb_small', role: 'XGBoost', tag: 'XGB', cv: '0.75316', w: '1/6', desc: 'depth7 / lr .05 / mcw 40 的保守配置；单模 0.75316，权重 1/6。' },
+          { name: 'r2_blend', role: '融合', tag: '融合', cv: '0.75265', w: '2/6', desc: '第二轮 9 模型融合（v2 特征、无上下文）；单模 0.75265 是最弱成员，但与其余成员相关性最低，作为稳定项占 2 份权重。' }
+        ]
+      },
+      {
+        name: 'xgb', slot: '⑤', src: '墨尾', role: '墨尾 R4', cv: '0.75429', w: '1/6',
+        desc: 'XGBoost depth 9（hist），v3 特征，seed 42。与 ④ blend4 内的 xgb 同源 —— 这是 core6r7 的一处重复计数。',
+        children: [
+          { name: '（与 ④ 内 xgb 同源）', dashed: true, role: '说明', desc: '同一模型的第二个槽位，属于重复计数；折算有效权重时已计入。' }
+        ]
+      },
+      {
+        name: 'chirui_r7', slot: '⑥', src: '赤鳍', role: '赤鳍 R7', cv: '0.75289', w: '1/6',
+        desc: '0.80·champion4 + 0.10·lgbm_fine_te + 0.10·lgbm_v2_w20，最后对 p1 的类 1 概率乘 k=0.94（k 只在内层 4 折选，嵌套验证）。',
+        children: [
+          { name: 'champion4', role: '融合', tag: '融合', cv: '0.75253', w: '0.80', desc: 'lgbm_v2 + lgbm_allfull + xgb_g7 + lgbm_extra_s100 四模型等权（seed42 折划分下 OOF 0.75253），在 ⑥ 内占 0.80 权重。' },
+          { name: 'lgbm_fine_te', role: 'LightGBM', tag: 'LGB', w: '0.10', desc: '更细折内 TE：geo3×age桶、geo2×age桶、geo3×楼层、geo2×楼层、geo1×地基×age桶，权重 0.10。' },
+          { name: 'lgbm_v2_w20', role: 'LightGBM', tag: 'LGB', w: '0.10', desc: '类 1 样本权重 2.0 的版本，权重 0.10。' },
+          { name: 'p1 × 0.94', dashed: true, role: '后处理', desc: '对 ① 的类 1 概率乘 0.94 做校准；k 只在内层 4 折上选，不是新的概率矩阵。' }
+        ]
+      }
+    ]
+  };
+
+  var COLOR = { LGB: '#0d9488', XGB: '#b45309', '融合': '#7c3aed' };
+  var ROW = 22, STEP = 24, GAP = 20;
+  var cursor = 12, seq = 0;
+
+  function layout(n) {
+    n._id = 'n' + (seq++);
+    if (!n.children) {
+      n.rowY = cursor;
+      cursor += STEP;
+      n.cy = n.rowY + ROW / 2;
+      return;
+    }
+    n.children.forEach(layout);
+    n.cy = (n.children[0].cy + n.children[n.children.length - 1].cy) / 2;
+    cursor += GAP;
+  }
+  layout(DATA);
+  DATA.cy = DATA.children[0].cy;   // 根节点与首个成员顶部对齐，首屏即可看到根
+
+  var H = Math.ceil(cursor + 12);
+  var byId = {};
+  (function index(n) {
+    byId[n._id] = n;
+    (n.children || []).forEach(index);
+  })(DATA);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  var out = [];
+  out.push('<svg viewBox="0 0 860 ' + H + '" width="100%" role="img" aria-label="core6r7 决策路径树">');
+
+  DATA.children.forEach(function (m) {
+    out.push('<path d="M174 ' + DATA.cy + ' C204 ' + DATA.cy + ',204 ' + m.cy + ',234 ' + m.cy + '" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-linecap="round"/>');
+    (m.children || []).forEach(function (c) {
+      out.push('<path d="M444 ' + m.cy + ' C474 ' + m.cy + ',474 ' + c.cy + ',504 ' + c.cy + '" fill="none" stroke="#d7dfe9" stroke-width="1.3" stroke-linecap="round"/>');
+    });
+  });
+
+  out.push('<g class="node" data-id="' + DATA._id + '">');
+  out.push('<rect class="box" x="24" y="' + (DATA.cy - 44) + '" width="150" height="88" rx="12" fill="#eef4ff" stroke="#2563eb" stroke-width="1.4"/>');
+  out.push('<text x="99" y="' + (DATA.cy - 20) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a" font-family="Consolas,monospace">core6r7</text>');
+  out.push('<text x="99" y="' + (DATA.cy - 1) + '" text-anchor="middle" font-size="10.5" fill="#3b5bdb">Σ pᵢ ⁄ 6 · 等权</text>');
+  out.push('<text x="99" y="' + (DATA.cy + 17) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e" font-family="Consolas,monospace">CV 0.75723</text>');
+  out.push('</g>');
+
+  DATA.children.forEach(function (m) {
+    var fusion = m.children && m.children.length > 1;
+    out.push('<g class="node" data-id="' + m._id + '">');
+    out.push('<rect class="box" x="234" y="' + (m.cy - 20) + '" width="210" height="40" rx="9" fill="#ffffff" stroke="#c8d4e4" stroke-width="1.2"/>');
+    out.push('<text class="nm" x="266" y="' + (m.cy - 5) + '" font-size="13" font-weight="600" fill="#1e293b" font-family="Consolas,monospace">' + esc(m.slot + ' ' + m.name) + '</text>');
+    out.push('<text x="266" y="' + (m.cy + 9) + '" font-size="10.5" fill="#64748b">' + esc(m.src + ' · ' + m.w + ' · CV ' + m.cv) + '</text>');
+    out.push('<rect x="392" y="' + (m.cy - 10) + '" width="40" height="18" rx="9" fill="' + (fusion ? '#eef4ff' : '#f1f5f9') + '"/>');
+    out.push('<text x="412" y="' + (m.cy + 2.5) + '" text-anchor="middle" font-size="10" fill="' + (fusion ? '#2563eb' : '#64748b') + '">' + (fusion ? m.children.length + '子' : '单模') + '</text>');
+    out.push('</g>');
+
+    (m.children || []).forEach(function (c) {
+      out.push('<g class="node" data-id="' + c._id + '">');
+      if (c.dashed) {
+        out.push('<rect class="box" x="504" y="' + c.rowY + '" width="316" height="22" rx="6" fill="#ffffff" stroke="#9aa8ba" stroke-dasharray="4 3"/>');
+        out.push('<text class="nm" x="516" y="' + (c.cy + 3.5) + '" font-size="10.5" fill="#64748b">' + esc(c.name) + '</text>');
+      } else {
+        out.push('<rect class="box" x="504" y="' + c.rowY + '" width="316" height="22" rx="6" fill="#f8fafc" stroke="#e3e9f2"/>');
+        out.push('<circle cx="517" cy="' + c.cy + '" r="3.2" fill="' + (COLOR[c.tag] || '#94a3b8') + '"/>');
+        out.push('<text class="nm" x="528" y="' + (c.cy + 3.5) + '" font-size="11.5" fill="#334155" font-family="Consolas,monospace">' + esc(c.name) + '</text>');
+        out.push('<text x="808" y="' + (c.cy + 3.5) + '" text-anchor="end" font-size="10.5" fill="#0f766e" font-family="Consolas,monospace">' + esc([c.cv, c.w].filter(Boolean).join(' · ')) + '</text>');
+      }
+      out.push('</g>');
+    });
+  });
+
+  out.push('</svg>');
+  HOST.innerHTML = out.join('');
+
+  var curId = null;
+  function hide() {
+    TIP.classList.remove('on');
+    curId = null;
+  }
+  function show(n, ev) {
+    var meta = [n.role, n.cv ? 'CV ' + n.cv : '', n.w ? '权重 ' + n.w : ''].filter(Boolean).join(' · ');
+    if (curId !== n._id) {
+      TIP.innerHTML = '<b>' + esc(n.name) + '</b>' +
+        (meta ? '<div class="m">' + esc(meta) + '</div>' : '') +
+        '<div class="d">' + esc(n.desc || '') + '</div>';
+      curId = n._id;
+    }
+    TIP.classList.add('on');
+    var wr = WRAP.getBoundingClientRect();
+    var tw = TIP.offsetWidth, th = TIP.offsetHeight;
+    var x = ev.clientX - wr.left + 16;
+    var y = ev.clientY - wr.top + 18;
+    if (x + tw > wr.width - 8) x = Math.max(8, ev.clientX - wr.left - tw - 16);
+    if (y + th > wr.height - 8) y = Math.max(8, ev.clientY - wr.top - th - 16);
+    TIP.style.left = x + 'px';
+    TIP.style.top = y + 'px';
+  }
+  HOST.addEventListener('mousemove', function (ev) {
+    var g = ev.target && ev.target.closest ? ev.target.closest('g.node') : null;
+    if (!g) { hide(); return; }
+    var n = byId[g.getAttribute('data-id')];
+    if (n) show(n, ev);
+  });
+  HOST.addEventListener('mouseleave', hide);
+})();
+</script>
+</body>
+</html>

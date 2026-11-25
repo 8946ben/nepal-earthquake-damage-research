@@ -1,0 +1,10 @@
+{
+  "slots": [
+    {"name": "hill9",     "oof": "p1_hill9_oof.npy",     "test": "p1_hill9_test.npy"},
+    {"name": "final9",    "oof": "p2_final9_oof.npy",    "test": "p2_final9_test.npy"},
+    {"name": "ff75",      "oof": "p3_ff75_oof.npy",      "test": "p3_ff75_test.npy"},
+    {"name": "blend4",    "oof": "p4_blend4_oof.npy",    "test": "p4_blend4_test.npy"},
+    {"name": "xgb",       "oof": "p5_xgb_oof.npy",       "test": "p5_xgb_test.npy"},
+    {"name": "chirui_r7", "oof": "p6_chirui_r7_oof.npy", "test": "p6_chirui_r7_test.npy"}
+  ]
+}

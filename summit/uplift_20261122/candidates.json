@@ -1,0 +1,44 @@
+[
+  {
+    "file": "blend_poolB_noise_0.75741.csv",
+    "desc": "4-member LGB/LGB/XGB pool trained with conflict-duplicate weight 0.3",
+    "oof_f1": 0.75741,
+    "fold_f1": [
+      0.75824,
+      0.7571,
+      0.75723,
+      0.759,
+      0.75549
+    ],
+    "changed_test_vs_core6r7": 1705,
+    "changed_share": 0.0196
+  },
+  {
+    "file": "blend_core6r7_swap_r7_poolB_0.75729.csv",
+    "desc": "core6r7 with weakest member f2__r7 replaced by the noise-weighted poolB",
+    "oof_f1": 0.75729,
+    "fold_f1": [
+      0.75756,
+      0.7576,
+      0.75769,
+      0.75835,
+      0.75526
+    ],
+    "changed_test_vs_core6r7": 589,
+    "changed_share": 0.0068
+  },
+  {
+    "file": "blend_core6r7_swap_r7_et_0.75717.csv",
+    "desc": "core6r7 with weakest member f2__r7 replaced by sklearn ExtraTrees (lowest error correlation)",
+    "oof_f1": 0.75717,
+    "fold_f1": [
+      0.75697,
+      0.75756,
+      0.75823,
+      0.75829,
+      0.7548
+    ],
+    "changed_test_vs_core6r7": 908,
+    "changed_share": 0.0105
+  }
+]

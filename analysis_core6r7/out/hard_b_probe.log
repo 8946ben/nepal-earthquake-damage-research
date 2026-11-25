@@ -1,0 +1,31 @@
+core acc=0.75723  errors=63265 (24.28%)
+在 core 错误行上：真实类=第2名 的比例 0.9163（这正是 rerank 的 oracle 上界来源）
+在 core 错误行上：第2名若直接替换可修正 57971 行（全局 oracle +0.22245）
+
+=== fold 0  train=208480  hard_train=50608 (24.27%) ===
+  B 在 val：hard行 acc=0.91325（core=0）| easy行 acc=0.00028 | 全局 acc=0.22198
+  router: t=0.43  switch=5151  fix=2257  break=2821  val acc=0.74634 (core 0.75716)  routerAUC=0.7192
+
+=== fold 1  train=208481  hard_train=50611 (24.28%) ===
+  B 在 val：hard行 acc=0.90936（core=0）| easy行 acc=0.00043 | 全局 acc=0.22111
+  router: t=0.44  switch=4763  fix=2068  break=2646  val acc=0.74612 (core 0.75721)  routerAUC=0.7226
+
+=== fold 2  train=208481  hard_train=50659 (24.30%) ===
+  B 在 val：hard行 acc=0.91171（core=0）| easy行 acc=0.00040 | 全局 acc=0.22082
+  router: t=0.43  switch=5242  fix=2324  break=2851  val acc=0.74802 (core 0.75814)  routerAUC=0.7244
+
+=== fold 3  train=208481  hard_train=50666 (24.30%) ===
+  B 在 val：hard行 acc=0.91118（core=0）| easy行 acc=0.00030 | 全局 acc=0.22049
+  router: t=0.43  switch=5060  fix=2216  break=2779  val acc=0.74747 (core 0.75827)  routerAUC=0.7183
+
+=== fold 4  train=208481  hard_train=50516 (24.23%) ===
+  B 在 val：hard行 acc=0.91160（core=0）| easy行 acc=0.00058 | 全局 acc=0.22343
+  router: t=0.44  switch=4342  fix=1957  break=2353  val acc=0.74779 (core 0.75539)  routerAUC=0.7231
+
+===== 汇总 =====
+core 逐折均值 = 0.75723
+困难行专家+路由 逐折均值 = 0.74715   Δ = -0.01008
+5 折中路由更好的折数 = 0/5
+总切换 24558 行（占 9.424%），修对 10822，误伤 13450，净 -2628
+B 在 hard 行的平均 acc = 0.91142（core 在同一批行为 0）
+采纳线 Δ≥+0.0005 且 ≥4/5 折为正 -> 未通过，止损

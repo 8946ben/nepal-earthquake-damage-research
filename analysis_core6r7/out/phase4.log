@@ -1,0 +1,50 @@
+﻿building_id 顺序一致: True | 标签与重算一致: True | 不一致行数: 0
+测试集 6 成员完全一致行数: 79603 / 86868 = 91.64%
+
+改动测试集最少的 10 个子集:
+                                                    subset  k  changed_test
+f1__hill9+f3__final9+f3__ff75_82+f4__blend4+f4__xgb+f2__r7  6             0
+          f3__final9+f3__ff75_82+f4__blend4+f4__xgb+f2__r7  5           298
+                      f1__hill9+f3__ff75_82+f4__xgb+f2__r7  4           315
+           f1__hill9+f3__ff75_82+f4__blend4+f4__xgb+f2__r7  5           342
+            f1__hill9+f3__final9+f4__blend4+f4__xgb+f2__r7  5           368
+           f1__hill9+f3__final9+f3__ff75_82+f4__xgb+f2__r7  5           374
+                       f1__hill9+f3__final9+f4__xgb+f2__r7  4           380
+                     f3__final9+f3__ff75_82+f4__xgb+f2__r7  4           434
+                          f1__hill9+f3__ff75_82+f4__blend4  3           459
+                           f1__hill9+f3__final9+f4__blend4  3           469
+
+全 6 成员改动=0；5 成员改动:
+                                             subset  k  changed_test
+   f3__final9+f3__ff75_82+f4__blend4+f4__xgb+f2__r7  5           298
+    f1__hill9+f3__ff75_82+f4__blend4+f4__xgb+f2__r7  5           342
+     f1__hill9+f3__final9+f4__blend4+f4__xgb+f2__r7  5           368
+    f1__hill9+f3__final9+f3__ff75_82+f4__xgb+f2__r7  5           374
+ f1__hill9+f3__final9+f3__ff75_82+f4__blend4+f2__r7  5           557
+f1__hill9+f3__final9+f3__ff75_82+f4__blend4+f4__xgb  5           585
+
+OOF 增益前 10 的替换，对测试集的改动行数:
+       slot             new  oof_acc     d_acc  changed_test  changed_oof
+f3__ff75_82     b__lgb_deep 0.757311  0.000077           542         2259
+ f3__final9   b__xgbd9_bag3 0.757303  0.000069           499         1805
+ f3__final9 b__lgbdeep_bag3 0.757273  0.000038           484         1903
+ f3__final9        b__f3ens 0.757261  0.000027           369         1407
+f3__ff75_82   b__xgbd9_bag3 0.757253  0.000019           535         2081
+     f2__r7        f4__xgb2 0.757246  0.000012           878         3053
+ f4__blend4   b__hill9_bags 0.757242  0.000008           470         1658
+ f3__final9     b__lgb_deep 0.757238  0.000004           512         2008
+  f1__hill9       b__f3v2et 0.757230 -0.000004           379         1526
+f3__ff75_82 b__lgbdeep_bag3 0.757230 -0.000004           540         2142
+
+测试改动最少的替换（前 10）:
+       slot           new  oof_acc     d_acc  changed_test  changed_oof
+  f1__hill9 b__hill9_bags 0.757227 -0.000008            17          196
+     f2__r7    f2__final4 0.757119 -0.000115            50          224
+  f1__hill9       f1__w20 0.757146 -0.000088            58          400
+ f3__final9   f3__lr03_81 0.757027 -0.000207           134          856
+    f4__xgb      f4__xgb2 0.757123 -0.000111           146         1008
+ f3__final9   f3__l128_83 0.756977 -0.000257           164          970
+f3__ff75_82   f3__lr03_81 0.757096 -0.000138           176         1235
+f3__ff75_82   f3__l128_83 0.756851 -0.000384           188         1359
+    f4__xgb      f4__xgb3 0.757039 -0.000196           226         1307
+ f4__blend4      f4__xgb2 0.757181 -0.000054           257         1089

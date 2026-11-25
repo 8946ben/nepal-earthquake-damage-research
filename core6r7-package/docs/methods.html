@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方法总览 · Nepal Earthquake Damage</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --card2:#f8fafc; --line:#e3e9f2;
+    --tx:#1e293b; --sub:#64748b; --dim:#94a3b8;
+    --acc:#2563eb; --teal:#0d9488; --good:#15803d; --warn:#b45309; --bad:#b91c1c;
+    --chip:#eef4ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--tx);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.7;padding:34px 18px 70px}
+  .wrap{max-width:1120px;margin:0 auto}
+  h1{font-size:26px;letter-spacing:.3px;margin-bottom:6px}
+  h1 .badge{font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:3px 10px;vertical-align:3px;margin-left:10px;letter-spacing:.5px}
+  .meta{color:var(--sub);font-size:12.5px;margin-bottom:26px}
+  h2{font-size:18px;margin:38px 0 14px;padding-left:12px;border-left:4px solid var(--acc)}
+  h3{font-size:15px;margin-bottom:8px}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;background:#eef2f7;color:#0f766e;padding:1px 5px;border-radius:4px}
+  pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow-x:auto;font-family:"Cascadia Code",Consolas,monospace;font-size:12.5px;line-height:1.65;margin:10px 0}
+  pre code{background:none;color:inherit;padding:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  .card p,.card li{color:#334155;font-size:13.5px}
+  .card ul,.card ol{padding-left:20px;margin-top:6px}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:6px}
+  .kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi b{display:block;font-size:22px;color:var(--teal);font-variant-numeric:tabular-nums}
+  .kpi span{font-size:12px;color:var(--sub)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+  th{background:var(--card2);color:var(--sub);text-align:left;padding:10px 12px;font-weight:600;border-bottom:1px solid var(--line);font-size:12px}
+  td{padding:9px 12px;border-bottom:1px solid #eef2f7;vertical-align:top;color:#334155}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#f9fbff}
+  .num{font-variant-numeric:tabular-nums;font-family:Consolas,monospace}
+  .up{color:var(--good);font-weight:700}
+  .pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11px;background:var(--chip);color:var(--acc)}
+  .pill.ok{background:#e8f7ee;color:var(--good)}
+  .pill.wait{background:#fdf3e3;color:var(--warn)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  .note{background:#eff6ff;border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:11px 15px;color:#1e40af;font-size:13px;margin:12px 0}
+  .warnbox{background:#fffbeb;border-left:3px solid var(--warn);border-radius:0 8px 8px 0;padding:11px 15px;color:#78350f;font-size:13px;margin:12px 0}
+  .tag{display:inline-block;font-size:11px;color:var(--sub);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px}
+  .score{float:right;font-size:16px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+  .score small{font-size:11px;color:var(--sub);font-weight:400}
+  .file{font-family:"Cascadia Code",Consolas,monospace;font-size:12px;color:#475569}
+  footer{margin-top:46px;text-align:center;color:var(--dim);font-size:12px}
+  nav{display:flex;gap:6px;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  nav a{padding:7px 16px;border-radius:8px;font-size:13.5px;color:var(--sub);text-decoration:none;border:1px solid transparent}
+  nav a:hover{background:#eef2f7;color:var(--tx)}
+  nav a.active{background:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav>
+    <a href="methods.html" class="active">方法总览</a>
+    <a href="log.html">探索日志</a>
+    <a href="core6r7.html">成员结构</a>
+  </nav>
+
+  <h1>方法探索记录 <span class="badge">Richter's Predictor</span></h1>
+  <div class="meta">
+    DrivenData #57 · 尼泊尔 2015 地震建筑震害等级（1/2/3）三分类 ｜ 指标 micro-F1 ｜ 训练 260,601 / 测试 86,868 ｜ 不使用深度学习 ｜ 更新 2026-11-19
+  </div>
+
+  <div class="kpi">
+    <div><b>0.7561</b><span>线上最佳 LB</span></div>
+    <div><b>0.75725</b><span>本地最佳 CV（hill7）</span></div>
+    <div><b>26</b><span>落盘概率矩阵的基模型</span></div>
+    <div><b>4 条鱼 + 主控</b><span>独立探索 + 跨鱼融合</span></div>
+  </div>
+
+  <h2>一、验证协议</h2>
+  <table>
+    <tr><th style="width:160px">项目</th><th>约定</th></tr>
+    <tr><td>主 CV</td><td><code>StratifiedKFold(5, shuffle=True, random_state=42)</code>，所有对比都用同一折划分</td></tr>
+    <tr><td>指标</td><td>OOF micro-F1 为主，同时记录 logloss、macro-F1、各类 F1、提交分布偏差</td></tr>
+    <tr><td>防泄漏</td><td>目标编码必须在训练折内拟合；训练行使用内层 OOF 编码；禁止把标签带入特征</td></tr>
+    <tr><td>独立验收</td><td>只读脚本重算 OOF 分数，并校验 86,868 行、id 顺序、整数类型，不采信 agent 自报</td></tr>
+    <tr><td>融合评估</td><td>嵌套 CV：外层 5 折，权重/元模型只在训练折拟合，留出折打分</td></tr>
+  </table>
+
+  <h2>二、特征工程方法</h2>
+  <table>
+    <tr><th style="width:190px">方法</th><th>原理与关键点</th><th style="width:120px">使用方</th><th style="width:90px">CV 参考</th></tr>
+    <tr>
+      <td>地理目标编码（折内 OOF TE）</td>
+      <td>用 geo 层级下各类别占比替代 ID。必须在折内拟合；LOO 编码会把自身标签带入，被强 GBDT 当作标签指纹记忆（实测 F1 掉到 0.569）</td>
+      <td>四条鱼</td><td class="num">0.7524~0.7546</td>
+    </tr>
+    <tr>
+      <td>地理聚合统计</td>
+      <td>按 geo1/2/3 分组统计面积、楼层、房龄的均值/分位数/标准差；把"区位 ID"变成连续风险量，是最大涨分来源</td>
+      <td>青鳞、银梭</td><td class="num">+0.003</td>
+    </tr>
+    <tr>
+      <td>geo3 百分位与邻域偏差</td>
+      <td>样本在其 geo3 内的截面排名；同 geo3 邻域的材料构成均值与偏差，捕捉"区域异常建筑"</td>
+      <td>银梭</td><td class="num">0.7535</td>
+    </tr>
+    <tr>
+      <td>频次/计数编码</td>
+      <td>统计 geo 组合出现次数，反映区域建筑密度；无标签参与，天然无泄漏</td>
+      <td>青鳞、银梭</td><td class="num">—</td>
+    </tr>
+    <tr>
+      <td>结构材料组合</td>
+      <td>15 个 <code>has_superstructure_*</code> 求和、位掩码；按脆弱度加权（泥浆/石砌权重更高）；superstructure × foundation 组合键</td>
+      <td>全部</td><td class="num">—</td>
+    </tr>
+    <tr>
+      <td>数值变换与交互</td>
+      <td><code>area/height</code>、<code>floors×height</code>、房龄分箱、<code>age==995</code> 未知标记、log 变换</td>
+      <td>全部</td><td class="num">—</td>
+    </tr>
+    <tr>
+      <td>SVD 降维</td>
+      <td>对高基数"地理 × 结构"组合做截断 SVD，压缩成稠密向量，降低稀疏类别维度</td>
+      <td>青鳞 R2</td><td class="num">—</td>
+    </tr>
+  </table>
+
+  <div class="card" style="margin-top:14px">
+    <h3>折内目标编码的实现要点</h3>
+    <pre><code># 每个外层折：训练集内部再切 5 折
+# 训练行用内层 OOF 统计，验证行用整个训练折统计
+for tr_idx, va_idx in outer_folds:
+    te_map = fit_te(tr[tr_idx], y[tr_idx])          # 只在外层训练折上统计
+    for inner_tr, inner_va in inner_folds(tr_idx):
+        X[inner_va] = apply_te(te_map_inner, ...)    # 训练行也用 OOF
+    X[va_idx] = apply_te(te_map, ...)                # 验证行用全训练折</code></pre>
+    <p style="color:var(--sub);font-size:12.5px;margin-top:6px">墨尾最初使用 LOO（留一）编码，模型 best_iter=2 就停止、F1 仅 0.569——这是最典型的目标泄漏。改为上述折内方案后恢复正常水平。</p>
+  </div>
+
+  <h2>三、模型方法</h2>
+  <table>
+    <tr><th style="width:210px">模型</th><th>原理与配置</th><th style="width:120px">使用方</th><th style="width:100px">单模 CV</th></tr>
+    <tr><td>LightGBM 多分类</td><td>叶子级 softmax 的 GBDT；原生类别特征、训练快，是本次主力（叶数 64~319、lr 0.03~0.06）</td><td>全部</td><td class="num">0.7484~0.7549</td></tr>
+    <tr><td>XGBoost hist</td><td>直方图分裂 + L2 正则；depth 7~9、max_bin 128，提供与 LGB 不同的归纳偏置</td><td>青鳞、赤鳍、墨尾</td><td class="num">0.7469~0.7549</td></tr>
+    <tr><td>CatBoost</td><td>对称树 + 有序提升，内置类别编码；精度好但 CPU 极慢（单折 9~20 分钟）</td><td>青鳞、墨尾</td><td class="num">0.7541</td></tr>
+    <tr><td>ExtraTrees 变体</td><td>LightGBM <code>extra_trees=True</code>：随机化分裂阈值，方差更低；在噪声大的表格数据上比标准 GBDT 稳</td><td>银梭</td><td class="num up">0.75455</td></tr>
+    <tr><td>有序回归（ordinal）</td><td>拆成 P(y≥2)、P(y≥3) 两个二分类，利用等级有序性；理论上利于少类召回</td><td>青鳞、银梭</td><td class="num">0.7524~0.7540</td></tr>
+    <tr><td>多 seed bagging</td><td>同结构不同 seed 训练多次后平均，摊平方差；边际收益约 +0.0002~0.0004</td><td>银梭、墨尾</td><td class="num">0.7471~0.7483</td></tr>
+    <tr><td>样本加权 / 类别偏移</td><td>少数类加权，或对输出 log 概率乘类别系数再 argmax，改善 1 类召回</td><td>赤鳍、墨尾</td><td class="num">+0.0001~0.0002</td></tr>
+  </table>
+
+  <div class="card" style="margin-top:14px">
+    <h3>有序回归的概率还原</h3>
+    <pre><code>p_ge2 = clf_ge2.predict_proba(X)[:, 1]   # P(y >= 2)
+p_ge3 = clf_ge3.predict_proba(X)[:, 1]   # P(y >= 3)
+
+P(y=1) = 1 - p_ge2
+P(y=2) = p_ge2 - p_ge3                    # 需保证非负，否则 clip
+P(y=3) = p_ge3</code></pre>
+    <p style="color:var(--sub);font-size:12.5px;margin-top:6px">这也是上游 <code>f3_ord_a.npy</code> 出现负值的来源：差分后未裁剪，融合前必须清洗。</p>
+  </div>
+
+  <h2>四、融合与评估方法</h2>
+  <table>
+    <tr><th style="width:200px">方法</th><th>原理</th><th style="width:130px">使用方</th><th style="width:100px">CV</th></tr>
+    <tr><td>Soft voting（等权）</td><td>多模型概率直接平均再 argmax；基模型相关性高时，等权常优于"优化权重"</td><td>青鳞、银梭、墨尾</td><td class="num">0.7515~0.7554</td></tr>
+    <tr><td>贪心加权（Caruana）</td><td>每轮选一个模型加入，使整体 logloss 降幅最大；权重步长 1，最后归一化</td><td>主控、青鳞</td><td class="num up">0.75684</td></tr>
+    <tr><td>LogisticRegression stacking</td><td>各模型 OOF 概率作元特征，训练多项 LR；概率高度共线时容易欠拟合</td><td>主控、青鳞、墨尾</td><td class="num">0.75599</td></tr>
+    <tr><td>LightGBM stacking</td><td>浅层 GBDT 学习非线性组合，比 LR 略强但增益有限</td><td>主控、墨尾</td><td class="num">0.75654</td></tr>
+    <tr><td>嵌套 CV 评估</td><td>权重/元模型只在训练折拟合，留出折打分，消除"用验证集调参"的乐观偏差</td><td>主控</td><td class="num">—</td></tr>
+    <tr><td>概率数组清洗</td><td>对上游未归一化的融合产物 <code>clip(≥0)</code> + 按行归一化</td><td>主控</td><td class="num">—</td></tr>
+    <tr><td>格式重排校验</td><td>按 <code>submission_format.csv</code> 重排 building_id、强制 int64，逐条断言</td><td>主控</td><td class="num">—</td></tr>
+  </table>
+
+  <div class="grid" style="margin-top:14px">
+    <div class="card">
+      <h3>贪心加权核心循环</h3>
+      <pre><code>w = zeros(M); cur = ones(n,3)/3
+for _ in range(iters):
+    best_i, best_ll = None, logloss(cur)
+    for i in range(M):
+        p = (oof[i] + cur*w.sum()) / (w.sum()+1)
+        ll = logloss(p)
+        if ll < best_ll: best_i, best_ll = i, ll
+    w[best_i] += 1
+    cur = (oof * w).sum(0) / w.sum()
+weights = w / w.sum()</code></pre>
+    </div>
+    <div class="card">
+      <h3>最终权重（6 模型等权）</h3>
+      <table>
+        <tr><th>模型</th><th>来源鱼</th></tr>
+        <tr><td class="file">lgb_deep</td><td>青鳞</td></tr>
+        <tr><td class="file">xgb_d9</td><td>青鳞</td></tr>
+        <tr><td class="file">xgb</td><td>青鳞</td></tr>
+        <tr><td class="file">f3_ensemble</td><td>银梭</td></tr>
+        <tr><td class="file">f3_v2_et</td><td>银梭</td></tr>
+        <tr><td class="file">f4_final</td><td>墨尾</td></tr>
+      </table>
+      <p style="color:var(--sub);font-size:12.5px;margin-top:8px">每个 1/6；候选池为每鱼 OOF 前 3，共 9 个。</p>
+    </div>
+  </div>
+
+  <h2>五、四条鱼的路线</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>🐟 青鳞 <span class="tag">gemini-4-argon → GLM-5.3 → GLM-5.3-flash</span><span class="score">0.75539 → 0.75710</span></h3>
+      <p>模型家族最全：LGB×2、LGB-deep、ordinal、XGB、XGB-d9、CatBoost-d7，soft voting 到 0.75539。第二轮新增 LGB_Deep319 / XGB_Hist_D9 / CatBoost_D7，自有融合 0.75589。第四/五轮多 seed bag 无净增益。<b>第六轮类 1 定向突破</b>：类 1 样本权重 2.0 的 LGB_Deep319 替换 hill9 成员，再加严格嵌套的 p1×k 校准，单鱼到 <b>0.75710</b>。</p>
+      <p class="file">source/fish-0001/{fe_utils.py, train.py, train_r2_models.py}</p>
+    </div>
+    <div class="card">
+      <h3>🐟 赤鳍 <span class="tag">hy4-flash-free</span><span class="score">0.75105 → 0.75253</span></h3>
+      <p>LOO TE + LGB 起步；第二轮扩到 20 列组合目标编码（mean/P1/P2/P3）加 XGB-d7。发现等权优于权重搜索、LR 元学习器更差；CatBoost 太慢放弃。第三轮新增 <code>lgbm_extra</code>（extra_trees + 20 列 TE），四模型等权 0.75237；第四轮补 CatBoost（原生类别 + 折内 TE）与 lgbm_extra 第二 seed，0.75253。</p>
+      <p class="file">source/fish-0002/{train.py, models_v2.py, blend.py}</p>
+    </div>
+    <div class="card">
+      <h3>🐟 银梭 <span class="tag">DeepSeek-Flash</span><span class="score">0.75334 → 0.75669</span></h3>
+      <p>143 维 v2 特征（geo 离散度/分位数/百分位、邻域材料构成、结构质量有序分）+ 6 个 LGB 变体；单模最佳 v2_et=0.75455。主动放弃 OOF 爬山（留出验证显示过拟合），改用等权融合。第四轮补全 v3 特征（geo3 建造工艺画像/质量聚合/组内百分位）+ 折内 geo TE，9 个 v3 模型等权到 0.75669。</p>
+      <p class="file">source/fish-0003/{train2.py, blend.py, blend2.py}</p>
+    </div>
+    <div class="card">
+      <h3>🐟 墨尾 <span class="tag">qwen4-max → qwen3.8-flash</span><span class="score">0.75150 → 0.75549</span></h3>
+      <p>68 维特征 + 三库统一入口；定位并修复 LOO TE 泄漏（best_iter=2、F1 0.569）。9 模型融合 + grade1×1.05 校准到 0.75265。LR/LGBM 元学习器均不敌加权融合。第四轮在 v3 特征上扩到 XGB(depth 7/9/10 多 seed) + LGB 跨算法池，固定权重 0.75549；伪标签与类别校准均无稳定收益。</p>
+      <p class="file">source/fish-0004/{train2.py, stack.py, blend.py}</p>
+    </div>
+  </div>
+
+  <h2>六、成绩总表</h2>
+  <table>
+    <tr><th>方案</th><th>执行者</th><th>本地 CV</th><th>上传成绩</th><th>时间</th><th>状态</th></tr>
+    <tr style="background:#f0fdf4">
+      <td>跨鱼等权核心 + 赤鳍R7（线上最佳）</td><td>主控（6 成员）</td>
+      <td class="num up">0.75723</td><td class="num up">0.7561</td>
+      <td class="num">11-21 07:40</td><td><span class="pill ok">已上传 · LB 最佳</span></td>
+    </tr>
+    <tr>
+      <td>跨鱼等权 core6 · 三折种子 bagging</td><td>主控（3 折划分）</td>
+      <td class="num up">0.75723</td><td class="num">0.7557</td>
+      <td class="num">11-21 07:55</td><td>已上传 · 低于 core6r7</td>
+    </tr>
+    <tr>
+      <td>组合搜索 top5 等权（OOF 最高）</td><td>主控（5 成员）</td>
+      <td class="num up">0.75747</td><td class="num">0.7556</td>
+      <td class="num">11-22 13:30</td><td>已上传 · 搜索选择偏差</td>
+    </tr>
+    <tr style="background:#f0fdf4">
+      <td>跨鱼 hill7 加权融合</td><td>主控（7 成员）</td>
+      <td class="num up">0.75725</td><td class="num">0.7554</td>
+      <td class="num">11-20 14:15</td><td>已上传 · 低于 core6</td>
+    </tr>
+    <tr style="background:#f0fdf4">
+      <td>跨鱼等权融合 core6（线上最佳）</td><td>主控（6 成员）</td>
+      <td class="num up">0.75712</td><td class="num up">0.7560</td>
+      <td class="num">11-20 01:20</td><td><span class="pill ok">已上传 · LB #3 · 最佳</span></td>
+    </tr>
+    <tr style="background:#f0fdf4">
+      <td>跨鱼贪心加权融合 blend_hill</td><td>主控（9 模型）</td>
+      <td class="num up">0.75684</td><td class="num up">0.7549</td>
+      <td class="num">11-19 09:19</td><td><span class="pill ok">已上传 · LB #13</span></td>
+    </tr>
+    <tr><td>青鳞 26 模型池拼合（blend_all）</td><td>🐟 GLM-5.3</td><td class="num">0.75683</td><td>—</td><td class="num">11-19 16:55</td><td>实验 · 未超过 9 模型</td></tr>
+    <tr><td>银梭 R4 v3 九模型等权</td><td>🐟 DeepSeek-Flash</td><td class="num up">0.75669</td><td>—</td><td class="num">11-19 23:18</td><td>实验 · 本鱼新高</td></tr>
+    <tr><td>LightGBM stacking 融合</td><td>主控</td><td class="num">0.75654</td><td>—</td><td class="num">11-19 09:19</td><td><span class="pill wait">未上传</span></td></tr>
+    <tr><td>v1 异质融合（LGB+Cat+原始）</td><td>主控 v1</td><td class="num">0.75601</td><td>—</td><td class="num">—</td><td><span class="pill wait">未上传</span></td></tr>
+    <tr><td>LogisticRegression stacking</td><td>主控</td><td class="num">0.75599</td><td>—</td><td class="num">11-19 09:19</td><td><span class="pill wait">未上传</span></td></tr>
+    <tr><td>青鳞 R1+R2 自有融合</td><td>🐟 GLM-5.3</td><td class="num">0.75589</td><td>—</td><td class="num">11-19 16:55</td><td>未上传</td></tr>
+    <tr><td>墨尾 R4 跨算法融合（XGB+LGB）</td><td>🐟 qwen3.8-flash</td><td class="num up">0.75549</td><td>—</td><td class="num">11-19 23:56</td><td>实验 · 本鱼新高</td></tr>
+    <tr><td>青鳞单鱼最佳</td><td>🐟 gemini-4-argon</td><td class="num">0.75539</td><td class="num">0.7540</td><td class="num">11-19 03:06</td><td><span class="pill ok">已上传</span></td></tr>
+    <tr><td>银梭单鱼最佳</td><td>🐟 DeepSeek-Flash</td><td class="num">0.75531</td><td class="num">0.7534</td><td class="num">11-19 07:45</td><td><span class="pill ok">已上传</span></td></tr>
+    <tr><td>青鳞 R2 LGB_Deep319（单模）</td><td>🐟 GLM-5.3</td><td class="num">0.75499</td><td>—</td><td class="num">11-19 08:37</td><td>中间产物</td></tr>
+    <tr><td>青鳞 R2 XGB_Hist_D9（单模）</td><td>🐟 GLM-5.3</td><td class="num">0.75490</td><td>—</td><td class="num">11-19 08:37</td><td>中间产物</td></tr>
+    <tr><td>银梭 单模最佳 v2_et</td><td>🐟 DeepSeek-Flash</td><td class="num">0.75455</td><td>—</td><td class="num">11-19 07:45</td><td>中间产物</td></tr>
+    <tr><td>青鳞 R2 CatBoost_D7（单模）</td><td>🐟 GLM-5.3</td><td class="num">0.75405</td><td>—</td><td class="num">11-19 08:37</td><td>中间产物</td></tr>
+    <tr><td>银梭 R1 最佳（等权融合）</td><td>🐟 DeepSeek-Flash</td><td class="num">0.75334</td><td>—</td><td class="num">11-19 02:19</td><td>已被 R2 超过</td></tr>
+    <tr><td>墨尾单鱼最佳</td><td>🐟 qwen4-max</td><td class="num">0.75265</td><td>—</td><td class="num">11-19 01:29</td><td><span class="pill wait">未上传</span></td></tr>
+    <tr><td>赤鳍单鱼最佳</td><td>🐟 hy4-flash-free</td><td class="num">0.75205</td><td>—</td><td class="num">11-19 02:05</td><td><span class="pill wait">未上传</span></td></tr>
+    <tr><td>赤鳍 R3 四模型等权（+lgbm_extra）</td><td>🐟 hy4-flash-free</td><td class="num up">0.75237</td><td>—</td><td class="num">11-19 19:06</td><td>实验 · 本鱼新高</td></tr>
+    <tr><td>赤鳍 R4 四模型等权（+CatBoost）</td><td>🐟 hy4-flash-free</td><td class="num up">0.75253</td><td>—</td><td class="num">11-19 23:34</td><td>实验 · 本鱼新高</td></tr>
+    <tr><td>赤鳍 lgbm_allfull（20 列 TE）</td><td>🐟 hy4-flash-free</td><td class="num">0.75162</td><td>—</td><td class="num">11-19 08:40</td><td>中间产物</td></tr>
+    <tr><td>赤鳍 xgb_g7</td><td>🐟 hy4-flash-free</td><td class="num">0.75002</td><td>—</td><td class="num">11-19 08:40</td><td>中间产物</td></tr>
+    <tr><td>墨尾 单模最佳（lgbm_base）</td><td>🐟 qwen4-max</td><td class="num">0.74843</td><td>—</td><td class="num">11-19 01:29</td><td>中间产物</td></tr>
+    <tr><td>完整特征 LightGBM（196 列）</td><td>主控 v1</td><td class="num">0.75309</td><td>—</td><td class="num">—</td><td>中间产物</td></tr>
+    <tr><td>完整特征 + 嵌套 TE（LGB）</td><td>主控 v1</td><td class="num">0.75277</td><td>—</td><td class="num">—</td><td>被否决（TE 负收益）</td></tr>
+    <tr><td>完整特征 CatBoost</td><td>主控 v1</td><td class="num">0.75260</td><td>—</td><td class="num">—</td><td>中间产物</td></tr>
+    <tr><td>完整特征 XGBoost</td><td>主控 v1</td><td class="num">0.75171</td><td>—</td><td class="num">—</td><td>中间产物</td></tr>
+    <tr><td>强基线（38 列原始，geo 作类别）</td><td>主控 v1</td><td class="num">0.75024</td><td>—</td><td class="num">—</td><td>基线</td></tr>
+    <tr><td>基线（geo 误作数值）</td><td>主控 v1</td><td class="num">0.74720</td><td>—</td><td class="num">—</td><td>反例教材</td></tr>
+  </table>
+  <div class="note">
+    CV → LB 差值 0.0011~0.0019，四次提交的 LB 排序与 CV 排序一致，说明验证协议可信。
+    线上实际限额为每天 3 次（页面显示 "X of 3 submissions left today"）。
+  </div>
+
+  <h2>七、失败与踩坑</h2>
+  <table>
+    <tr><th style="width:210px">问题</th><th>原因</th><th>处理</th></tr>
+    <tr><td>LOO TE 后 F1 掉到 0.57</td><td>留一编码携带自身标签，强 GBDT 记住标签指纹（best_iter=2）</td><td>改为折内 5 折 OOF 编码</td></tr>
+    <tr><td>agent 提前结束、无提交</td><td>训练被丢到后台，agent 回合结束后进程被回收</td><td>强制前台执行，长任务按折拆分</td></tr>
+    <tr><td>任务秒失败（ENOENT）</td><td>重置工作区删掉 <code>.fishgroup</code>，worker 写 PROMPT.md 失败</td><td>补建目录后重发</td></tr>
+    <tr><td>gemini-4-argon 中断</td><td>OpenCode Go 5 小时额度耗尽</td><td>切换 <code>zai-coding-plan/glm-5.3</code> 续跑</td></tr>
+    <tr><td>OOF 爬山权重虚高</td><td>在完整 OOF 上搜权重 = 用验证集调参</td><td>改嵌套 CV；银梭留出验证后主动放弃</td></tr>
+    <tr><td>CatBoost 不可用</td><td>CPU 单折 9~20 分钟，预算内跑不完</td><td>仅保留为青鳞融合成员</td></tr>
+    <tr><td>26 模型池融合无提升</td><td>0.75683 弱于 9 模型的 0.75684</td><td>保留更少、更稳的 9 模型方案</td></tr>
+    <tr><td>青鳞 R3 训练超时</td><td>lgb_dart 单折约 8.5 分钟，5 折 + 融合超 2.5 小时上限</td><td>未完成融合，保留原最佳 0.75684；下轮按折拆分并先导出概率</td></tr>
+    <tr><td>银梭 / 墨尾 R3 中断</td><td>qoder 侧网络超时（<code>8.222.84.63:443</code>、<code>api.z.ai EAI_AGAIN</code>）</td><td>成绩不变，网络恢复后重发第四轮</td></tr>
+    <tr><td>core6 继续扩成员无效</td><td>5 个候选（lr03/l128/xgb2/xgb3/c3big）加入后仅 1~2/5 折提升</td><td>全部拒绝，保持 core6 等权；增益要靠新单鱼模型</td></tr>
+    <tr><td>CV 提升未转化线上</td><td>hill7 CV 0.75725 比 core6 高 0.00013，但线上 0.7554 &lt; 0.7560</td><td>带权重拟合的方案以 LB 为准；固定等权更稳</td></tr>
+    <tr><td>邻域标签特征无效</td><td>四鱼各自实现 geo2/geo3 内 KNN 邻域类别分布，均不足 +0.0005</td><td>与 geo 目标编码高度冗余，特征体系已近信息上限</td></tr>
+    <tr><td>错误结构专项无效</td><td>2v3 专家、类3加权、高错误 geo1 区域模型、子群专家全部低于基准</td><td>错误模式已被现有特征吸收；六类方向均已系统验证</td></tr>
+    <tr><td>stacking 不如加权</td><td>基模型概率高度共线，二层易学 OOF 噪声</td><td>采用 hill-climb 加权</td></tr>
+  </table>
+
+  <h2>八、源码位置</h2>
+  <table>
+    <tr><th style="width:250px">文件</th><th>作用</th></tr>
+    <tr><td class="file">source/fish-0001/fe_utils.py</td><td>地理聚合、结构特征、折内目标编码</td></tr>
+    <tr><td class="file">source/fish-0001/train.py</td><td>R1 七模型 5 折训练与融合</td></tr>
+    <tr><td class="file">source/fish-0001/train_r2_models.py</td><td>R2 三模型（支持按折增量执行）</td></tr>
+    <tr><td class="file">source/fish-0002/models_v2.py</td><td>20 列组合目标编码 + XGB 变体</td></tr>
+    <tr><td class="file">source/fish-0003/train2.py</td><td>143 维特征、extra_trees、ordinal</td></tr>
+    <tr><td class="file">source/fish-0004/train2.py</td><td>68 维特征 + 三库训练入口</td></tr>
+    <tr><td class="file">source/fish-0004/stack.py</td><td>加权 / LR / LGBM 元学习器对比</td></tr>
+    <tr><td class="file">final/blend.py</td><td>跨鱼融合（清洗、hill、stacking、导出）</td></tr>
+    <tr><td class="file">METHODS.md</td><td>本文档的 Markdown 版本（供扩展使用）</td></tr>
+  </table>
+
+  <footer>
+    数据来源：各鱼 <code>.fishgroup/summary.md</code> 与验收 outbox ｜ 融合报告 <code>final/blend_report.md</code> ｜ 提交文件 <code>summit/</code>
+  </footer>
+
+</div>
+</body>
+</html>

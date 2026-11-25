@@ -1,0 +1,19 @@
+﻿blendcal_hill9                 acc=0.75693 ll=0.54518
+blendcal_hill9_plus_ts         acc=0.75689 ll=0.54521
+blendcal_hill9_plus_ts_w15s    acc=0.75669 ll=0.54509
+blendcal_hill9_plus_all3       acc=0.75708 ll=0.54508
+fold 0 val 52121 a (52121,) b (52121,) testa (86868,)
+fold 1 val 52120 a (52120,) b (52120,) testa (86868,)
+fold 2 val 52120 a (52120,) b (52120,) testa (86868,)
+fold 3 val 52120 a (52120,) b (52120,) testa (86868,)
+fold 4 val 52120 a (52120,) b (52120,) testa (86868,)
+nan p1 0 nan q 0
+ts_a p1 AUC(1 vs rest)=0.94804  mean=0.0937
+ts_a 3class(cond from base) acc=0.75630
+ts(a+b) acc=0.23336 ll=1.80343
+spec_a corr [0.9854 0.9943 0.9998]
+ts_ab corr [ 0.9854 -0.7673 -0.7659]
+add7 spec_a   acc=0.75723 d=+0.00000
+add7 ts_ab    acc=0.75679 d=-0.00045
+A-style p1 recal (full-OOF best)=0.75724 k=0.15
+A-style nested=0.75708

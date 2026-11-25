@@ -1,0 +1,28 @@
+core acc=0.75723  errors=63265
+B 特征视图：35 列（已去掉 geo_level_1_id,geo_level_2_id,geo_level_3_id）
+  B fold 0: best_iter=852  acc=0.61898
+  B fold 1: best_iter=659  acc=0.61903
+  B fold 2: best_iter=748  acc=0.62009
+  B fold 3: best_iter=686  acc=0.62218
+  B fold 4: best_iter=702  acc=0.61819
+
+B 独立视图：acc=0.61969 | 与 core 预测一致率=0.7064 | 类别1相关=0.7886
+B 各类 F1：[0.4692, 0.7163, 0.42]
+错误重叠：P(都错)=0.16755  P(B错|core错)=0.690  P(core错|B错)=0.441
+
+分歧行 76524（29.36%）：core 对 0.7245 | B 对 0.2562
+全部切到 B：修对 19602，误伤 55445，净 -35843（全局 -0.13754）
+
+(a) core+B 等权：acc=0.74600  Δ=-0.01123
+(b) 嵌套权重 w：acc=0.75723  Δ=+0.00000  每折 w=[0.0, 0.0, 0.0, 0.0, 0.0]
+
+(c) 路由：目标 = core 错且 B 对
+  oracle 可修复 = 19602（7.522%），并集上限 = 0.83245
+  fold0 t=0.40 switch=3255 fix=1350 break=1861 acc=0.74736 (core 0.75716)
+  fold1 t=0.42 switch=2696 fix=1127 break=1534 acc=0.74941 (core 0.75721)
+  fold2 t=0.41 switch=2946 fix=1277 break=1625 acc=0.75146 (core 0.75814)
+  fold3 t=0.40 switch=3226 fix=1328 break=1855 acc=0.74816 (core 0.75827)
+  fold4 t=0.41 switch=2933 fix=1232 break=1665 acc=0.74708 (core 0.75539)
+
+路由逐折均值=0.74869  Δ=-0.00854  正折数=0/5  切换总数=15056 修对=6314 误伤=8540
+采纳线 Δ≥+0.0005 且 ≥4/5 -> 未通过，止损

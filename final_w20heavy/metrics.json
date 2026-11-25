@@ -1,0 +1,35 @@
+{
+  "scheme": "w20heavy_full_oof_caruana_40",
+  "weights": {
+    "lgbm_v2_w20": 7,
+    "v3_ff75_82": 4,
+    "xgb_d9": 3,
+    "xgb_d8": 3,
+    "v3_lr03_81": 3,
+    "v3ord_11": 3,
+    "xgb_s42": 3,
+    "xgb_s7": 3,
+    "lgb_deep": 2,
+    "v3_l192_85": 2,
+    "v3et_77": 2,
+    "v3et_te_77": 2,
+    "c3": 2,
+    "v3_l128_83": 1
+  },
+  "cv_f1": 0.757058,
+  "cv_logloss": 0.543728,
+  "honest_nested_f1": 0.757157,
+  "baseline_core6r7": 0.757234,
+  "test_dist": [
+    0.0773,
+    0.6409,
+    0.2818
+  ],
+  "train_dist": [
+    0.0964,
+    0.5689,
+    0.3347
+  ],
+  "label_dist_gap": 0.072,
+  "rows": 86868
+}

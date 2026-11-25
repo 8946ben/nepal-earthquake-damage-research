@@ -1,0 +1,246 @@
+{
+  "mode": "full",
+  "pop": 48,
+  "gens": 40,
+  "n_genes": 43,
+  "fold_seeds": [
+    42
+  ],
+  "outer_limit": 5,
+  "baseline": {
+    "f1": 0.757234,
+    "ll": 0.544637
+  },
+  "seeds": {
+    "core6r7": {
+      "A1_hill9": 7,
+      "A2_final9": 7,
+      "A3_ff75_82": 7,
+      "A4_blend4": 7,
+      "A5_xgb": 6,
+      "A6_r7": 6
+    },
+    "core6r7+w20": {
+      "A1_hill9": 5,
+      "A2_final9": 5,
+      "A3_ff75_82": 5,
+      "A4_blend4": 5,
+      "A5_xgb": 5,
+      "A6_r7": 5,
+      "lgbm_v2_w20": 8
+    },
+    "core6r7+w20+noise": {
+      "A1_hill9": 5,
+      "A2_final9": 5,
+      "A3_ff75_82": 5,
+      "A4_blend4": 5,
+      "A5_xgb": 5,
+      "A6_r7": 5,
+      "lgbm_v2_w20": 6,
+      "stack_noise_best": 4
+    },
+    "w20heavy": {
+      "A3_ff75_82": 4,
+      "A5_xgb": 3,
+      "xgb_d9": 3,
+      "xgb_d8": 3,
+      "v3_lr03_81": 3,
+      "v3_l192_85": 2,
+      "v3et_77": 2,
+      "v3et_te_77": 2,
+      "v3ord_11": 3,
+      "c3": 2,
+      "xgb_s7": 3,
+      "lgbm_v2_w20": 7
+    },
+    "diverse12": {
+      "f4_final": 3,
+      "v3ova_51": 3,
+      "xgb_small": 3,
+      "lgbm_fine_te": 3,
+      "cat": 3,
+      "cb_d6_2000": 3,
+      "cb_d8_800": 3,
+      "et": 3,
+      "fam": 3,
+      "rf": 3,
+      "sgd": 3,
+      "fs_top60": 3
+    }
+  },
+  "runs": [
+    {
+      "fold_seed": 42,
+      "fold": 0,
+      "base_f1": 0.755127,
+      "base_ll": 0.805588,
+      "evals": 1445,
+      "gens_run": 40,
+      "ll": {
+        "honest_f1": 0.737093,
+        "honest_ll": 0.778588,
+        "delta": -0.018035,
+        "genome": {
+          "A4_blend4": 3,
+          "f4_final": 4,
+          "c3": 1,
+          "rf": 6,
+          "sgd": 4
+        }
+      },
+      "f1": {
+        "honest_f1": 0.754609,
+        "honest_ll": 0.805715,
+        "delta": -0.000518,
+        "genome": {
+          "A1_hill9": 7,
+          "A2_final9": 7,
+          "A3_ff75_82": 7,
+          "A4_blend4": 7,
+          "A5_xgb": 6,
+          "A6_r7": 6
+        }
+      }
+    },
+    {
+      "fold_seed": 42,
+      "fold": 1,
+      "base_f1": 0.758596,
+      "base_ll": 0.797319,
+      "evals": 1499,
+      "gens_run": 40,
+      "ll": {
+        "honest_f1": 0.740407,
+        "honest_ll": 0.772588,
+        "delta": -0.018189,
+        "genome": {
+          "A4_blend4": 1,
+          "f4_final": 6,
+          "c3": 2,
+          "cb_d6_2000": 3,
+          "rf": 7,
+          "sgd": 5
+        }
+      },
+      "f1": {
+        "honest_f1": 0.758116,
+        "honest_ll": 0.797436,
+        "delta": -0.00048,
+        "genome": {
+          "A1_hill9": 7,
+          "A2_final9": 7,
+          "A3_ff75_82": 7,
+          "A4_blend4": 7,
+          "A5_xgb": 6,
+          "A6_r7": 6
+        }
+      }
+    },
+    {
+      "fold_seed": 42,
+      "fold": 2,
+      "base_f1": 0.757886,
+      "base_ll": 0.793812,
+      "evals": 1064,
+      "gens_run": 28,
+      "ll": {
+        "honest_f1": 0.737471,
+        "honest_ll": 0.769298,
+        "delta": -0.020414,
+        "genome": {
+          "f4_final": 4,
+          "c3": 3,
+          "rf": 6,
+          "sgd": 4
+        }
+      },
+      "f1": {
+        "honest_f1": 0.757444,
+        "honest_ll": 0.793928,
+        "delta": -0.000441,
+        "genome": {
+          "A1_hill9": 7,
+          "A2_final9": 7,
+          "A3_ff75_82": 7,
+          "A4_blend4": 7,
+          "A5_xgb": 6,
+          "A6_r7": 6
+        }
+      }
+    },
+    {
+      "fold_seed": 42,
+      "fold": 3,
+      "base_f1": 0.75848,
+      "base_ll": 0.791417,
+      "evals": 1571,
+      "gens_run": 40,
+      "ll": {
+        "honest_f1": 0.739083,
+        "honest_ll": 0.766635,
+        "delta": -0.019398,
+        "genome": {
+          "f4_final": 6,
+          "c3": 3,
+          "fam": 1,
+          "rf": 6,
+          "sgd": 5
+        }
+      },
+      "f1": {
+        "honest_f1": 0.757866,
+        "honest_ll": 0.79154,
+        "delta": -0.000614,
+        "genome": {
+          "A1_hill9": 7,
+          "A2_final9": 7,
+          "A3_ff75_82": 7,
+          "A4_blend4": 7,
+          "A5_xgb": 6,
+          "A6_r7": 6
+        }
+      }
+    },
+    {
+      "fold_seed": 42,
+      "fold": 4,
+      "base_f1": 0.756082,
+      "base_ll": 0.798898,
+      "evals": 1444,
+      "gens_run": 40,
+      "ll": {
+        "honest_f1": 0.736243,
+        "honest_ll": 0.773089,
+        "delta": -0.019839,
+        "genome": {
+          "f4_final": 6,
+          "c3": 3,
+          "rf": 6,
+          "sgd": 5
+        }
+      },
+      "f1": {
+        "honest_f1": 0.755526,
+        "honest_ll": 0.799025,
+        "delta": -0.000556,
+        "genome": {
+          "A1_hill9": 7,
+          "A2_final9": 7,
+          "A3_ff75_82": 7,
+          "A4_blend4": 7,
+          "A5_xgb": 6,
+          "A6_r7": 6
+        }
+      }
+    }
+  ],
+  "summary": {
+    "mean_honest_f1": 0.738059,
+    "mean_delta": -0.019175,
+    "wins": 0,
+    "n": 5,
+    "mean_delta_f1genome": -0.000522,
+    "wins_f1genome": 0,
+    "elapsed_sec": 42.3
+  }
+}

@@ -1,0 +1,1 @@
+{"tag": "lgbm_c3", "fold": 3, "f1": 0.7543745203376823, "best_iter": 691, "n_feat": 170, "feat": "v3", "pseudo": null, "conf": 0.9, "elapsed": 106.3}

@@ -1,0 +1,26 @@
+{
+  "file": "submission_ga_best_0.757311.csv",
+  "scheme": "GA 20-run single best (full OOF)",
+  "oof_f1": 0.757311,
+  "oof_logloss": 0.543643,
+  "baseline_core6r7": 0.757234,
+  "delta_vs_core6r7": 7.7e-05,
+  "honest_procedure_delta": -1.9e-05,
+  "genome": {
+    "A3_ff75_82": 3,
+    "A5_xgb": 3,
+    "xgb_d9": 4,
+    "xgb_d8": 3,
+    "v3_lr03_81": 2,
+    "v3et_77": 2,
+    "v3ord_11": 2,
+    "xgb_s7": 3,
+    "lgbm_v2_w20": 5,
+    "et": 2,
+    "geo_base_m8": 3,
+    "geo_cl256_m20": 3
+  },
+  "weights_sum": 35,
+  "rows": 86868,
+  "note": "全 OOF 拟合，含选择偏差；诚实评估未通过提交门槛，仅留档"
+}
