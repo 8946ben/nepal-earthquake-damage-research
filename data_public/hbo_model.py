@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """层级双因子有序模型 v2（HBO-2）。
 
@@ -56,8 +56,19 @@ def build(tr, te):
     g2 = pd.factorize(full.geo_level_2_id.to_numpy())[0]
     age = full.age.to_numpy().astype(np.float64)
     age = np.where(age > 100, 60.0, age)
-    X = np.column_stack([age, full.area_percentage.to_numpy(), full.height_percentage.to_numpy(),
-                         full.count_floors_pre_eq.to_numpy(), full.count_families.to_numpy()])
+    area = full.area_percentage.to_numpy().astype(np.float64)
+    height = full.height_percentage.to_numpy().astype(np.float64)
+    floors = full.count_floors_pre_eq.to_numpy().astype(np.float64)
+    fam = full.count_families.to_numpy().astype(np.float64)
+    sup = full[sup_cols].to_numpy().astype(np.float32)
+    sec_cols = [c for c in tr.columns if c.startswith("has_secondary_use")]
+    sec = full[sec_cols].to_numpy().astype(np.float32) if sec_cols else np.zeros((len(full), 1), np.float32)
+    extra = np.column_stack([
+        area / np.maximum(height, 1), height / np.maximum(floors, 1),
+        area * floors / 100.0, fam / np.maximum(floors, 1),
+        (age == 0).astype(np.float64), (area >= 100).astype(np.float64),
+    ])
+    X = np.column_stack([age, area, height, floors, fam, extra, sup, sec])
     X = QuantileTransformer(n_quantiles=1000, output_distribution="normal",
                             random_state=42).fit_transform(X).astype(np.float32)
     parent = np.zeros(g3.max() + 1, dtype=np.int64)
@@ -83,8 +94,9 @@ class HBO(nn.Module):
                                  nn.Dropout(pdrop), nn.Linear(64, d), nn.ReLU())
         self.u = nn.Embedding(n3, r)
         self.w = nn.Linear(d, r)
-        self.mlp = nn.Sequential(nn.Linear(n_num, 64), nn.ReLU(), nn.Dropout(pdrop),
-                                 nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 1))
+        self.mlp = nn.Sequential(nn.Linear(n_num, 128), nn.ReLU(), nn.Dropout(pdrop),
+                                 nn.Linear(128, 64), nn.ReLU(), nn.Dropout(pdrop),
+                                 nn.Linear(64, 1))
         self.c = nn.Parameter(torch.zeros(1))
         self.dsep = nn.Parameter(torch.zeros(1))
         for e in (self.theta, self.theta2, self.u):
@@ -182,7 +194,7 @@ if __name__ == "__main__":
     ap.add_argument("--data-dir", default="/content/data")
     ap.add_argument("--out-dir", default="/content/out")
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--epochs", type=int, default=60)
     ap.add_argument("--lam", type=float, default=0.01)
     ap.add_argument("--rank", type=int, default=8)
     a = ap.parse_args()
